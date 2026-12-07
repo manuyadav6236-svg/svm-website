@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8fbfc">
+  <script>(function(){try{if(localStorage.getItem('svm_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0b1824');}}catch(e){}})();</script>
+  <title>About Us | Saraswati Vidya Mandir, Rourkela</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="topline"></div>
+
+  <header>
+    <nav class="nav" aria-label="Primary Navigation">
+      <a class="brand" id="brandLogo" href="index.html">
+        <img src="images/school-logo.jpg" alt="Saraswati Vidya Mandir emblem">
+        <span>
+          <b>SARASWATI VIDYA MANDIR</b>
+          <small>Birsa Dahar, Rourkela · Est. 1982</small>
+        </span>
+      </a>
+
+      <div class="navlinks" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="academics.html">Academics</a>
+        <a href="facilities.html">Facilities</a>
+        <a href="campus.html">Campus Life</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="committee.html">Committee</a>
+        <a href="notices.html">Notices</a>
+        <a href="contact.html">Contact</a>
+        <a href="developer.html">Developer</a>
+
+        <div class="mobile-drawer-extras">
+          <div class="mobile-drawer-section">
+            <span class="mobile-drawer-heading">Policies &amp; Quick Contact</span>
+            <div class="mobile-drawer-grid">
+              <a class="mobile-drawer-chip" href="privacy-policy.html">🔒 Privacy Policy</a>
+              <a class="mobile-drawer-chip" href="terms.html">📜 Terms &amp; Conditions</a>
+              <a class="mobile-drawer-chip" href="tel:+917538997169">📞 Call Helpline</a>
+              <a class="mobile-drawer-chip" href="mailto:svmrkl@gmail.com">✉️ Email School</a>
+            </div>
+          </div>
+
+          <div class="mobile-drawer-section">
+            <span class="mobile-drawer-heading">Display Theme</span>
+            <button class="mobile-theme-btn" id="mobileThemeToggle" type="button" role="switch" aria-checked="false" aria-pressed="false">
+              <span data-theme-label>🌙 Light Mode Active</span>
+              <span class="mini-switch" aria-hidden="true"><span class="mini-switch-knob"></span></span>
+            </button>
+          </div>
+
+          <div class="mobile-drawer-section host-only-block">
+            <span class="mobile-drawer-heading">Host &amp; Developer Controls</span>
+            <div class="mobile-drawer-grid">
+              <button class="mobile-drawer-chip" id="drawerOpenAttBtn" type="button">📋 Attendance Modal</button>
+              <a class="mobile-drawer-chip" href="attendance.html">🗂️ Attendance Page</a>
+              <button class="mobile-drawer-chip" id="drawerSimScanBtn" type="button">📷 Simulate Scan</button>
+              <button class="mobile-drawer-chip" id="drawerResetDemoBtn" type="button">🔄 Reset Demo</button>
+              <button class="mobile-drawer-chip full" id="drawerLockHostBtn" type="button">🔒 Hide Host Controls</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="host-att-btn" id="hostAttBtn" type="button" title="Teachers Attendance Register (Host Only)">
+          <span class="host-dot"></span>📋 Attendance
+        </button>
+        <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-label="Switch to Dark Mode" aria-checked="false" aria-pressed="false" title="Switch to Dark Mode">
+          <span class="theme-track-icons" aria-hidden="true">
+            <svg class="track-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="track-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span class="theme-knob" aria-hidden="true">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+        </button>
+        <a class="nav-cta" href="contact.html">Get in touch ↗</a>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap page-hero-inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span>/</span>
+          <span>About Us</span>
+        </nav>
+        <span class="eyebrow">Our Heritage · Est. 1982</span>
+        <h1>Rooted in values. Ready for the future.</h1>
+        <p>Saraswati Vidya Mandir brings together learning, culture and community in Birsa Dahar, Rourkela to help students grow with confidence and responsibility.</p>
+      </div>
+    </section>
+
+    <section class="section wrap">
+      <div class="about-grid">
+        <div class="about-photo reveal">
+          <img src="images/about-2.jpg" alt="School staff and community gathered in Maharaja Agrasen Auditorium" loading="lazy" decoding="async">
+        </div>
+        <div class="about-copy reveal reveal-delay-1">
+          <span class="kicker">Foundation &amp; Identity</span>
+          <h3>A tradition of learning since 4th July 1982</h3>
+          <p>Saraswati Vidya Mandir is located at Birsa Dahar, Rourkela - 769012, Odisha. Its foundation was laid on 4th July 1982 by Shree Ved Prakash Agarwal with a clear vision of offering value-based, accessible quality education.</p>
+          <p>The institution is organised by Haryana Nagarik Sangh (Rourkela - 769001) and is affiliated with the Central Board of Secondary Education (CBSE), New Delhi, under Affiliation No. 1530015.</p>
+          <p>Along with academic learning, the school celebrates discipline, cultural awareness, creativity and active student participation.</p>
+          <div class="fact-row four">
+            <div class="fact"><b data-counter="1982" data-start="1950">1982</b><small>Established</small></div>
+            <div class="fact"><b data-counter="44" data-suffix="+">44+</b><small>Years Legacy</small></div>
+            <div class="fact"><b>CBSE</b><small>New Delhi</small></div>
+            <div class="fact"><b>1530015</b><small>Affiliation No.</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section soft">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Our Guiding Spirit</span>
+          <h2>Education with values and purpose</h2>
+          <p>Inspired by our emblem motto — <em>तमसो मा ज्योतिर्गमय</em> (Lead us from darkness to light) and <em>ज्ञान · संस्कार · उत्कृष्टता</em>.</p>
+        </div>
+
+        <div class="features">
+          <article class="feature reveal">
+            <div class="feature-icon">🏛️</div>
+            <h3>Founded by Community</h3>
+            <p>Organised by Haryana Nagarik Sangh (Rourkela - 769001), continuing a dedicated commitment to education since 1982.</p>
+          </article>
+          <article class="feature reveal reveal-delay-1">
+            <div class="feature-icon">📜</div>
+            <h3>CBSE Affiliation</h3>
+            <p>Affiliated with CBSE, New Delhi (Affiliation No. 1530015), providing structured academic standards and assessment.</p>
+          </article>
+          <article class="feature reveal reveal-delay-2">
+            <div class="feature-icon">🌱</div>
+            <h3>Holistic Development</h3>
+            <p>Balancing classroom instruction with science models, cultural stage events, sports meets and community values.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="student-intro wrap">
+      <div class="student-copy reveal">
+        <span class="kicker">Our students · Our pride</span>
+        <h2>Curious minds. Bright futures.</h2>
+        <p>Every student carries the spirit of learning, confidence and values. At Saraswati Vidya Mandir, we encourage every learner to discover their potential and contribute positively to the community.</p>
+        <div class="hero-actions">
+          <a class="btn" href="academics.html">Explore Academics ↗</a>
+          <a class="btn secondary" href="committee.html">View Governing Body</a>
+        </div>
+      </div>
+      <div class="student-visual reveal reveal-delay-1">
+        <div class="student-frame">
+          <img src="images/student-ambassador.jpg" alt="Student in Saraswati Vidya Mandir school uniform">
+        </div>
+        <div class="float-chip chip-book">📚 ज्ञान · संस्कार<span>Knowledge &amp; values</span></div>
+        <div class="float-chip chip-star">✦ उत्कृष्टता<span>Striving for excellence</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="images/school-logo.jpg" alt="Saraswati Vidya Mandir emblem" loading="lazy" decoding="async">
+            <div>
+              <b>Saraswati Vidya Mandir</b>
+              <small>Birsa Dahar, Rourkela - 769012, Odisha</small>
+            </div>
+          </div>
+          <p class="footer-desc">Organised by Haryana Nagarik Sangh (Rourkela - 769001). Affiliated to CBSE, New Delhi (Affiliation No. 1530015). Foundation laid on 4th July 1982.</p>
+        </div>
+        <div class="footer-col">
+          <h4>School Pages</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="academics.html">Academics</a></li>
+            <li><a href="facilities.html">Facilities</a></li>
+            <li><a href="campus.html">Campus Life</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="committee.html">Committee &amp; Management</a></li>
+            <li><a href="notices.html">Notices &amp; Announcements</a></li>
+            <li class="host-only-nav"><a href="attendance.html">Teachers' Attendance (Host)</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Office &amp; Policies</h4>
+          <ul class="footer-links">
+            <li><a href="tel:+917538997169">Helpline: +91 7538-9971-69</a></li>
+            <li><a href="mailto:svmrkl@gmail.com">Email: svmrkl@gmail.com</a></li>
+            <li>Office Hours: 8:00 AM – 12:00 NOON</li>
+            <li><a href="developer.html">Developer Information</a></li>
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms &amp; Conditions</a></li>
+            <li><a href="https://www.svmrklhns.org/annual-report.php" target="_blank" rel="noopener">Annual Report ↗</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© Saraswati Vidya Mandir, Birsa Dahar, Rourkela · Est. 1982</span>
+        <span><a href="privacy-policy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a> · <a href="developer.html">Developer Info</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" type="button" aria-label="Back to top">↑</button>
+  <div class="att-toast" id="attToast" role="status" aria-live="polite"></div>
+
+  <script src="js/main.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/attendance.js"></script>
+</body>
+</html>

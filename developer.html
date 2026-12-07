@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8fbfc">
+  <script>(function(){try{if(localStorage.getItem('svm_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0b1824');}}catch(e){}})();</script>
+  <title>Developer Information | Lalla Yadav · Saraswati Vidya Mandir, Rourkela</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="topline"></div>
+
+  <header>
+    <nav class="nav" aria-label="Primary Navigation">
+      <a class="brand" id="brandLogo" href="index.html">
+        <img src="images/school-logo.jpg" alt="Saraswati Vidya Mandir emblem">
+        <span>
+          <b>SARASWATI VIDYA MANDIR</b>
+          <small>Birsa Dahar, Rourkela · Est. 1982</small>
+        </span>
+      </a>
+
+      <div class="navlinks" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="academics.html">Academics</a>
+        <a href="facilities.html">Facilities</a>
+        <a href="campus.html">Campus Life</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="committee.html">Committee</a>
+        <a href="notices.html">Notices</a>
+        <a href="contact.html">Contact</a>
+        <a href="developer.html">Developer</a>
+
+        <div class="mobile-drawer-extras">
+          <div class="mobile-drawer-section">
+            <span class="mobile-drawer-heading">Policies &amp; Quick Contact</span>
+            <div class="mobile-drawer-grid">
+              <a class="mobile-drawer-chip" href="privacy-policy.html">🔒 Privacy Policy</a>
+              <a class="mobile-drawer-chip" href="terms.html">📜 Terms &amp; Conditions</a>
+              <a class="mobile-drawer-chip" href="tel:+917538997169">📞 Call Helpline</a>
+              <a class="mobile-drawer-chip" href="mailto:svmrkl@gmail.com">✉️ Email School</a>
+            </div>
+          </div>
+
+          <div class="mobile-drawer-section">
+            <span class="mobile-drawer-heading">Display Theme</span>
+            <button class="mobile-theme-btn" id="mobileThemeToggle" type="button" role="switch" aria-checked="false" aria-pressed="false">
+              <span data-theme-label>🌙 Light Mode Active</span>
+              <span class="mini-switch" aria-hidden="true"><span class="mini-switch-knob"></span></span>
+            </button>
+          </div>
+
+          <div class="mobile-drawer-section host-only-block">
+            <span class="mobile-drawer-heading">Host &amp; Developer Controls</span>
+            <div class="mobile-drawer-grid">
+              <button class="mobile-drawer-chip" id="drawerOpenAttBtn" type="button">📋 Attendance Modal</button>
+              <a class="mobile-drawer-chip" href="attendance.html">🗂️ Attendance Page</a>
+              <button class="mobile-drawer-chip" id="drawerSimScanBtn" type="button">📷 Simulate Scan</button>
+              <button class="mobile-drawer-chip" id="drawerResetDemoBtn" type="button">🔄 Reset Demo</button>
+              <button class="mobile-drawer-chip full" id="drawerLockHostBtn" type="button">🔒 Hide Host Controls</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="host-att-btn" id="hostAttBtn" type="button" title="Teachers Attendance Register (Host Only)">
+          <span class="host-dot"></span>📋 Attendance
+        </button>
+        <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-label="Switch to Dark Mode" aria-checked="false" aria-pressed="false" title="Switch to Dark Mode">
+          <span class="theme-track-icons" aria-hidden="true">
+            <svg class="track-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="track-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span class="theme-knob" aria-hidden="true">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+        </button>
+        <a class="nav-cta" href="contact.html">Get in touch ↗</a>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap page-hero-inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span>/</span>
+          <span>Developer Information</span>
+        </nav>
+        <span class="eyebrow">Student Developer Profile · SVM Rourkela</span>
+        <h1>Developer Information</h1>
+        <p>Meet the student creator behind the Saraswati Vidya Mandir Official School Website and explore the project architecture, contributions, and technologies used.</p>
+      </div>
+    </section>
+
+    <!-- Prominent Developer Profile Card -->
+    <section class="section wrap">
+      <div class="dev-profile-card reveal">
+        <div class="dev-avatar" aria-label="Lalla Yadav monogram">
+          LY
+          <small>Creator</small>
+        </div>
+        <div>
+          <span class="kicker">Website Creator</span>
+          <h2 class="dev-name">Lalla Yadav</h2>
+          <p class="dev-role">Student Developer &amp; Website Creator · Saraswati Vidya Mandir (SVM)</p>
+          <blockquote class="dev-quote">
+            "Hello! I am Lalla Yadav, a 15-year-old student at Saraswati Vidya Mandir. I developed this website as a digital platform to present our school's identity, information, facilities and activities through a modern and user-friendly experience."
+          </blockquote>
+          <div class="dev-meta-pills">
+            <span class="dev-pill">👤 Age: 15 Years</span>
+            <span class="dev-pill">🏫 School: Saraswati Vidya Mandir (SVM)</span>
+            <span class="dev-pill">📍 Rourkela, Odisha, India</span>
+            <span class="dev-pill">🌐 Saraswati Vidya Mandir Official School Website</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Project Development Info, Contributions & Credits -->
+    <section class="section soft">
+      <div class="wrap">
+        <div class="members-grid">
+          <div class="panel-card reveal">
+            <h3>Project Development &amp; Credits</h3>
+            <p class="sub">Official project overview and attribution</p>
+            <ul class="dev-list">
+              <li><strong>Project:</strong> Saraswati Vidya Mandir Official School Website</li>
+              <li><strong>Developed By:</strong> Lalla Yadav (Age: 15 Years)</li>
+              <li><strong>Role:</strong> Student Developer &amp; Website Creator</li>
+              <li><strong>School:</strong> Saraswati Vidya Mandir (SVM), Birsa Dahar, Rourkela, Odisha, India</li>
+              <li><strong>Organising Body:</strong> Haryana Nagarik Sangh (Rourkela - 769001) · CBSE Affiliation No. 1530015</li>
+              <li><strong>Developer Contact / Portfolio:</strong> [Add Verified Link or Contact if desired] <span class="confirm-badge">Editable Placeholder</span></li>
+            </ul>
+            <div class="fact-row" style="margin-top:18px;">
+              <div class="fact"><b data-counter="12">12</b><small>Main Pages</small></div>
+              <div class="fact"><b>15</b><small>Developer Age (Yrs)</small></div>
+              <div class="fact"><b>0</b><small>External Frameworks</small></div>
+            </div>
+          </div>
+
+          <div class="panel-card reveal reveal-delay-1">
+            <h3>Developer Contribution &amp; Responsibilities</h3>
+            <p class="sub">Core areas designed, structured and implemented across the site</p>
+            <ul class="dev-list">
+              <li><strong>Multi-Page Website Architecture:</strong> Organised school heritage, academics, facilities, campus life, gallery, notices, committee, policies, and contact info into connected pages.</li>
+              <li><strong>Mobile-First Navigation &amp; Layout:</strong> Built an accessible 3-line hamburger drawer portal, responsive card grids, and zero-overflow phone layouts.</li>
+              <li><strong>Dark Mode &amp; Light Mode System:</strong> Created the sliding Sun/Moon theme switch with <code>localStorage</code> persistence and zero-flash loading across all pages.</li>
+              <li><strong>Interactive Popups &amp; Gallery:</strong> Implemented cinematic motion-blur popups, touch-swipe photo lightbox, notice details modal, and host-gated attendance demonstration UI.</li>
+            </ul>
+            <div class="contact-actions">
+              <a class="btn sm" href="index.html">Explore Home Page ↗</a>
+              <a class="btn secondary sm" href="contact.html">School Office Contact</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technologies Used (Strictly Actual Stack) -->
+    <section class="section wrap">
+      <div class="section-head reveal">
+        <span class="kicker">Actual Implementation Stack</span>
+        <h2>Technologies Used in This Project</h2>
+        <p>Built cleanly using standard web technologies with zero unnecessary dependencies.</p>
+      </div>
+
+      <div class="features">
+        <article class="feature reveal">
+          <div class="feature-icon">🧱</div>
+          <h3>Semantic HTML5</h3>
+          <p>Accessible page landmarks (<code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;footer&gt;</code>), ARIA roles, and lazy-loaded school images.</p>
+        </article>
+        <article class="feature reveal reveal-delay-1">
+          <div class="feature-icon">🎨</div>
+          <h3>Modular CSS3 &amp; Custom Themes</h3>
+          <p>Structured across <code>style.css</code>, <code>animations.css</code>, and <code>responsive.css</code> using CSS variables for Light and Dark modes.</p>
+        </article>
+        <article class="feature reveal reveal-delay-2">
+          <div class="feature-icon">⚡</div>
+          <h3>Vanilla JavaScript (ES6+)</h3>
+          <p>Modular scripts (<code>main.js</code>, <code>gallery.js</code>, <code>attendance.js</code>) powering the mobile drawer portal, lightbox swipe, notices modal, and theme persistence.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon">✨</div>
+          <h3>GPU-Friendly Motion &amp; Glass</h3>
+          <p>Transform/opacity popup transitions, subtle background motion blur, scroll-reveal waves, and <code>prefers-reduced-motion</code> support.</p>
+        </article>
+        <article class="feature reveal reveal-delay-1">
+          <div class="feature-icon">💾</div>
+          <h3>Browser localStorage</h3>
+          <p>Persists Dark/Light theme choice (<code>svm_theme</code>) across refreshes and isolates client-side host attendance demo controls.</p>
+        </article>
+        <article class="feature reveal reveal-delay-2">
+          <div class="feature-icon">📱</div>
+          <h3>Responsive Web Design</h3>
+          <p>Tested layout breakpoints for Android phones, iPhones, tablets, laptops, and desktop monitors while preserving SVM branding.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="images/school-logo.jpg" alt="Saraswati Vidya Mandir emblem" loading="lazy" decoding="async">
+            <div>
+              <b>Saraswati Vidya Mandir</b>
+              <small>Birsa Dahar, Rourkela - 769012, Odisha</small>
+            </div>
+          </div>
+          <p class="footer-desc">Organised by Haryana Nagarik Sangh (Rourkela - 769001). Affiliated to CBSE, New Delhi (Affiliation No. 1530015). Foundation laid on 4th July 1982.</p>
+        </div>
+        <div class="footer-col">
+          <h4>School Pages</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="academics.html">Academics</a></li>
+            <li><a href="facilities.html">Facilities</a></li>
+            <li><a href="campus.html">Campus Life</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="committee.html">Committee &amp; Management</a></li>
+            <li><a href="notices.html">Notices &amp; Announcements</a></li>
+            <li class="host-only-nav"><a href="attendance.html">Teachers' Attendance (Host)</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Office &amp; Policies</h4>
+          <ul class="footer-links">
+            <li><a href="tel:+917538997169">Helpline: +91 7538-9971-69</a></li>
+            <li><a href="mailto:svmrkl@gmail.com">Email: svmrkl@gmail.com</a></li>
+            <li>Office Hours: 8:00 AM – 12:00 NOON</li>
+            <li><a href="developer.html">Developer Information</a></li>
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms &amp; Conditions</a></li>
+            <li><a href="https://www.svmrklhns.org/annual-report.php" target="_blank" rel="noopener">Annual Report ↗</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© Saraswati Vidya Mandir, Birsa Dahar, Rourkela · Est. 1982 · Developed by Lalla Yadav</span>
+        <span><a href="privacy-policy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a> · <a href="developer.html">Developer Info</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" type="button" aria-label="Back to top">↑</button>
+  <div class="att-toast" id="attToast" role="status" aria-live="polite"></div>
+
+  <script src="js/main.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/attendance.js"></script>
+</body>
+</html>

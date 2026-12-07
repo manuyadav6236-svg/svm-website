@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8fbfc">
+  <script>(function(){try{if(localStorage.getItem('svm_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0b1824');}}catch(e){}})();</script>
+  <title>Campus Life | Saraswati Vidya Mandir, Rourkela</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="topline"></div>
+
+  <header>
+    <nav class="nav" aria-label="Primary Navigation">
+      <a class="brand" id="brandLogo" href="index.html">
+        <img src="images/school-logo.jpg" alt="Saraswati Vidya Mandir emblem">
+        <span>
+          <b>SARASWATI VIDYA MANDIR</b>
+          <small>Birsa Dahar, Rourkela · Est. 1982</small>
+        </span>
+      </a>
+
+      <div class="navlinks" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="academics.html">Academics</a>
+        <a href="facilities.html">Facilities</a>
+        <a href="campus.html">Campus Life</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="committee.html">Committee</a>
+        <a href="notices.html">Notices</a>
+        <a href="contact.html">Contact</a>
+        <a href="developer.html">Developer</a>
+
+        <div class="mobile-drawer-extras">
+          <div class="mobile-drawer-section">
+            <span class="mobile-drawer-heading">Policies &amp; Quick Contact</span>
+            <div class="mobile-drawer-grid">
+              <a class="mobile-drawer-chip" href="privacy-policy.html">🔒 Privacy Policy</a>
+              <a class="mobile-drawer-chip" href="terms.html">📜 Terms &amp; Conditions</a>
+              <a class="mobile-drawer-chip" href="tel:+917538997169">📞 Call Helpline</a>
+              <a class="mobile-drawer-chip" href="mailto:svmrkl@gmail.com">✉️ Email School</a>
+            </div>
+          </div>
+
+          <div class="mobile-drawer-section">
+            <span class="mobile-drawer-heading">Display Theme</span>
+            <button class="mobile-theme-btn" id="mobileThemeToggle" type="button" role="switch" aria-checked="false" aria-pressed="false">
+              <span data-theme-label>🌙 Light Mode Active</span>
+              <span class="mini-switch" aria-hidden="true"><span class="mini-switch-knob"></span></span>
+            </button>
+          </div>
+
+          <div class="mobile-drawer-section host-only-block">
+            <span class="mobile-drawer-heading">Host &amp; Developer Controls</span>
+            <div class="mobile-drawer-grid">
+              <button class="mobile-drawer-chip" id="drawerOpenAttBtn" type="button">📋 Attendance Modal</button>
+              <a class="mobile-drawer-chip" href="attendance.html">🗂️ Attendance Page</a>
+              <button class="mobile-drawer-chip" id="drawerSimScanBtn" type="button">📷 Simulate Scan</button>
+              <button class="mobile-drawer-chip" id="drawerResetDemoBtn" type="button">🔄 Reset Demo</button>
+              <button class="mobile-drawer-chip full" id="drawerLockHostBtn" type="button">🔒 Hide Host Controls</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="host-att-btn" id="hostAttBtn" type="button" title="Teachers Attendance Register (Host Only)">
+          <span class="host-dot"></span>📋 Attendance
+        </button>
+        <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-label="Switch to Dark Mode" aria-checked="false" aria-pressed="false" title="Switch to Dark Mode">
+          <span class="theme-track-icons" aria-hidden="true">
+            <svg class="track-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="track-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span class="theme-knob" aria-hidden="true">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+        </button>
+        <a class="nav-cta" href="contact.html">Get in touch ↗</a>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap page-hero-inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span>/</span>
+          <span>Campus Life</span>
+        </nav>
+        <span class="eyebrow">A Glimpse of Our Campus</span>
+        <h1>School life, in every corner.</h1>
+        <p>Real moments and familiar spaces from Saraswati Vidya Mandir — from morning assemblies and science models to athletic meets and creative expressions.</p>
+      </div>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-head reveal">
+        <span class="kicker">Campus Spaces</span>
+        <h2>Familiar spaces across our campus</h2>
+        <p>Tap any photograph below to open it in full view.</p>
+      </div>
+      <div class="campus-grid">
+        <div class="campus-tile reveal" data-img="images/school-main.jpg" data-title="Our School Building" data-sub="Main campus at Birsa Dahar, Rourkela">
+          <img src="images/school-main.jpg" alt="School building" loading="lazy" decoding="async">
+          <b>Our school building<small>Main academic campus</small></b>
+        </div>
+        <div class="campus-tile reveal reveal-delay-1" data-img="images/school-gate.jpg" data-title="Welcome to SVM" data-sub="School main entrance gate">
+          <img src="images/school-gate.jpg" alt="School entrance" loading="lazy" decoding="async">
+          <b>Welcome to SVM<small>Campus entrance</small></b>
+        </div>
+        <div class="campus-tile reveal reveal-delay-2" data-img="images/lab-science.jpg" data-title="Learning by Doing" data-sub="Student presenting a solar system science model">
+          <img src="images/lab-science.jpg" alt="Student science model" loading="lazy" decoding="async">
+          <b>Learning by doing<small>Science exhibition</small></b>
+        </div>
+        <div class="campus-tile reveal reveal-delay-1" data-img="images/library-sports.jpg" data-title="School Celebrations &amp; Sports" data-sub="44th Annual Athletic Meet winners podium">
+          <img src="images/library-sports.jpg" alt="Students on athletic meet podium" loading="lazy" decoding="async">
+          <b>School celebrations<small>Athletic meet &amp; awards</small></b>
+        </div>
+        <div class="campus-tile reveal reveal-delay-2" data-img="images/lab-computer.jpg" data-title="Creative Expression" data-sub="Student creating a colourful rangoli">
+          <img src="images/lab-computer.jpg" alt="Student making a rangoli" loading="lazy" decoding="async">
+          <b>Creative expression<small>Art &amp; rangoli</small></b>
+        </div>
+      </div>
+    </section>
+
+    <section class="section soft">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Campus Activities &amp; Events</span>
+          <h2>Highlights from school life</h2>
+          <p>Key programmes and community sessions celebrated at our Birsa Dahar campus.</p>
+        </div>
+
+        <div class="features">
+          <article class="feature reveal">
+            <div class="feature-icon">🏅</div>
+            <h3>44th Annual Athletic Meet</h3>
+            <p><strong>08 Dec 2025</strong> — Students celebrated annual sports with enthusiasm, sportsmanship and outdoor play.</p>
+          </article>
+          <article class="feature reveal reveal-delay-1">
+            <div class="feature-icon">💚</div>
+            <h3>Health &amp; Lifestyle Session</h3>
+            <p><strong>17 Nov 2025</strong> — Awareness program organised with Marwari Yuva Manch at school premises.</p>
+          </article>
+          <article class="feature reveal reveal-delay-2">
+            <div class="feature-icon">👨‍👩‍👧‍👦</div>
+            <h3>Parent-Teacher Meeting</h3>
+            <p><strong>11 Oct 2025</strong> — Midterm result declaration and constructive interaction at SVM Rourkela.</p>
+          </article>
+        </div>
+
+        <div class="event-band reveal" style="margin-top:36px;">
+          <div>
+            <h2>Every student has a story to tell.</h2>
+            <p>Discover the people, projects and celebrations that make school life memorable at Saraswati Vidya Mandir.</p>
+          </div>
+          <div class="hero-actions" style="margin-top:0;">
+            <a class="btn" href="gallery.html">View Full Gallery ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="images/school-logo.jpg" alt="Saraswati Vidya Mandir emblem" loading="lazy" decoding="async">
+            <div>
+              <b>Saraswati Vidya Mandir</b>
+              <small>Birsa Dahar, Rourkela - 769012, Odisha</small>
+            </div>
+          </div>
+          <p class="footer-desc">Organised by Haryana Nagarik Sangh (Rourkela - 769001). Affiliated to CBSE, New Delhi (Affiliation No. 1530015). Foundation laid on 4th July 1982.</p>
+        </div>
+        <div class="footer-col">
+          <h4>School Pages</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="academics.html">Academics</a></li>
+            <li><a href="facilities.html">Facilities</a></li>
+            <li><a href="campus.html">Campus Life</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="committee.html">Committee &amp; Management</a></li>
+            <li><a href="notices.html">Notices &amp; Announcements</a></li>
+            <li class="host-only-nav"><a href="attendance.html">Teachers' Attendance (Host)</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Office &amp; Policies</h4>
+          <ul class="footer-links">
+            <li><a href="tel:+917538997169">Helpline: +91 7538-9971-69</a></li>
+            <li><a href="mailto:svmrkl@gmail.com">Email: svmrkl@gmail.com</a></li>
+            <li>Office Hours: 8:00 AM – 12:00 NOON</li>
+            <li><a href="developer.html">Developer Information</a></li>
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms &amp; Conditions</a></li>
+            <li><a href="https://www.svmrklhns.org/annual-report.php" target="_blank" rel="noopener">Annual Report ↗</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© Saraswati Vidya Mandir, Birsa Dahar, Rourkela · Est. 1982</span>
+        <span><a href="privacy-policy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a> · <a href="developer.html">Developer Info</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" type="button" aria-label="Back to top">↑</button>
+  <div class="att-toast" id="attToast" role="status" aria-live="polite"></div>
+
+  <script src="js/main.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/attendance.js"></script>
+</body>
+</html>

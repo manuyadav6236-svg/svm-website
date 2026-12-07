@@ -1,0 +1,368 @@
+/* ==========================================================================
+   Saraswati Vidya Mandir — Cinematic Motion & Scroll Animations
+   Premium Motion Blur + Cinematic Glass popups & varied scroll reveals.
+   Respects prefers-reduced-motion across all effects.
+   ========================================================================== */
+
+/* Smooth Page Loading & Exit Transition */
+main {
+  animation: pageFadeIn 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+body.page-leaving main {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Navigation Link Underline Animation */
+.navlinks a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal), var(--teal2));
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navlinks a:hover::after,
+.navlinks a.active::after {
+  transform: scaleX(1);
+}
+
+/* ==========================================================================
+   Varied Scroll Reveal Motion Patterns
+   ========================================================================== */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.976);
+  filter: blur(4px);
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.55s ease;
+  transition-delay: calc(var(--reveal-i, 0) * 60ms);
+  will-change: opacity, transform, filter;
+}
+
+.reveal.reveal-left {
+  transform: translate3d(-26px, 10px, 0) scale(0.982);
+}
+
+.reveal.reveal-right {
+  transform: translate3d(26px, 10px, 0) scale(0.982);
+}
+
+.reveal.reveal-zoom {
+  transform: translate3d(0, 14px, 0) scale(0.94);
+}
+
+.reveal.reveal-clip {
+  transform: translate3d(0, 18px, 0);
+  clip-path: inset(0 0 14% 0 round 16px);
+  filter: blur(2px);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+  clip-path: inset(0 0 0 0 round 0);
+  will-change: auto;
+}
+
+.reveal-delay-1 {
+  --reveal-i: 1;
+}
+
+.reveal-delay-2 {
+  --reveal-i: 2;
+}
+
+.reveal-delay-3 {
+  --reveal-i: 3;
+}
+
+/* Modern Subtle Card Sheen on Hover */
+.feature,
+.facility-card,
+.panel-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.feature::before,
+.facility-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(22, 166, 160, 0.08) 0%, rgba(255, 255, 255, 0) 55%);
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  pointer-events: none;
+}
+
+.feature:hover::before,
+.facility-card:hover::before {
+  opacity: 1;
+}
+
+/* Floating Visual Elements */
+.student-frame {
+  animation: floatGentle 5.4s ease-in-out infinite;
+}
+
+.float-chip {
+  animation: floatGentle 4.4s ease-in-out infinite;
+}
+
+.chip-star {
+  animation-delay: -2.1s;
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Marquee Ticker */
+.ticker-track {
+  animation: marquee 28s linear infinite;
+}
+
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ==========================================================================
+   Premium Motion Blur + Cinematic Glass Popup Choreography
+   Covers Gallery Lightbox, Teachers' Attendance Modal & Notice Details Modal
+   ========================================================================== */
+body > header,
+body > main,
+body > footer {
+  transition: filter 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.modal-open > header,
+body.modal-open > main,
+body.modal-open > footer {
+  filter: blur(4px) saturate(0.92);
+  transform: scale(0.992);
+}
+
+body.modal-closing > header,
+body.modal-closing > main,
+body.modal-closing > footer {
+  filter: blur(0) saturate(1);
+  transform: scale(1);
+}
+
+.lightbox-dialog,
+.att-sheet,
+.notice-sheet {
+  position: relative;
+}
+
+.lightbox-dialog::before,
+.att-sheet::before,
+.notice-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.55), rgba(22, 166, 160, 0.22), rgba(255, 255, 255, 0.08));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lightbox.open,
+.att-modal.open,
+.notice-modal.open {
+  animation: overlayFadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.lightbox.open .lightbox-dialog,
+.att-modal.open .att-sheet,
+.notice-modal.open .notice-sheet {
+  animation: cinematicPopupEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Slight staggered inner content entrance */
+.lightbox.open .lightbox-stage,
+.att-modal.open .att-head,
+.notice-modal.open .notice-sheet-head {
+  animation: popupContentFade 0.32s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+
+.lightbox.open .lightbox-bar,
+.att-modal.open .att-bar,
+.notice-modal.open .notice-sheet-body {
+  animation: popupContentFade 0.34s cubic-bezier(0.16, 1, 0.3, 1) 0.11s both;
+}
+
+.att-modal.open .att-table-wrap {
+  animation: popupContentFade 0.36s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+/* Closing choreography */
+.lightbox.is-closing,
+.att-modal.is-closing,
+.notice-modal.is-closing {
+  animation: overlayFadeOut 0.26s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
+.lightbox.is-closing .lightbox-dialog,
+.att-modal.is-closing .att-sheet,
+.notice-modal.is-closing .notice-sheet {
+  animation: cinematicPopupExit 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.lightbox.is-closing .lightbox-stage,
+.lightbox.is-closing .lightbox-bar,
+.att-modal.is-closing .att-head,
+.att-modal.is-closing .att-bar,
+.att-modal.is-closing .att-table-wrap,
+.notice-modal.is-closing .notice-sheet-head,
+.notice-modal.is-closing .notice-sheet-body {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes overlayFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cinematicPopupEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cinematicPopupExit {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.955);
+  }
+}
+
+@keyframes popupContentFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Image switch smooth crossfade inside lightbox */
+.lightbox-stage img.is-switching {
+  animation: lightboxImageIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes lightboxImageIn {
+  from {
+    opacity: 0.3;
+    transform: scale(0.982);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Mobile performance optimization: lighter background blur */
+@media (max-width: 650px) {
+  body.modal-open > header,
+  body.modal-open > main,
+  body.modal-open > footer {
+    filter: blur(2px);
+    transform: none;
+  }
+
+  .reveal {
+    filter: none;
+  }
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  body.modal-open > header,
+  body.modal-open > main,
+  body.modal-open > footer {
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    clip-path: none;
+  }
+}
