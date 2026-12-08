@@ -337,15 +337,24 @@
         <div class="att-gate">
           <div class="att-gate-icon" aria-hidden="true">🔒</div>
           <span class="eyebrow" style="margin-bottom:12px;">Host-Only Protected Area</span>
-          <h2>Teachers' Attendance Access Restricted</h2>
-          <p>The Teachers' Attendance Register is hidden from public visitors and is only accessible on an authorized school host terminal.</p>
-          <p style="font-size:13px;">Note: Client-side host activation is intended solely for demonstration; production deployments should enforce server-side staff authentication.</p>
+          <h2>Teachers' Attendance Register</h2>
+          <p>The Teachers' Attendance Register is hidden from normal public visitors by default. If you are on a school host device, activate Host Terminal Mode below (or tap the school logo <strong>3 times</strong> on any page).</p>
+          <p style="font-size:12.5px;">Note: Client-side host activation uses browser <code>localStorage</code> for demonstration only; production deployments should enforce server-side staff authentication.</p>
           <div class="hero-actions" style="justify-content:center;">
-            <a class="btn" href="index.html">Return to Home ↗</a>
-            <a class="btn secondary" href="contact.html">Contact School Office</a>
+            <button class="btn" id="activateHostPageBtn" type="button">🔓 Activate Host Terminal (Demo)</button>
+            <a class="btn secondary" href="index.html">Return to Home ↗</a>
           </div>
         </div>
       `;
+      const activateBtn = document.getElementById('activateHostPageBtn');
+      activateBtn?.addEventListener('click', () => {
+        try {
+          localStorage.setItem('svm_host_machine', 'true');
+        } catch (_) {}
+        syncHostVisibility();
+        renderProtectedAttendancePage();
+        showToast('Host Computer Activated · Attendance Menu Enabled');
+      });
       return;
     }
 
@@ -364,6 +373,7 @@
             </select>
             <button class="att-scan-btn" id="pageSimulateScanBtn" type="button">📷 Simulate Face Scan</button>
             <button class="att-scan-btn" id="pageResetAttBtn" type="button" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);">Reset Demo Data</button>
+            <button class="att-scan-btn" id="pageLockHostBtn" type="button" style="background:rgba(239,128,107,0.26);border:1px solid rgba(239,128,107,0.45);">🔒 Lock Host View</button>
           </div>
         </div>
         <div class="att-demo-note">
@@ -387,6 +397,7 @@
     const pageMonthSel = document.getElementById('pageMonthSelect');
     const pageSimBtn = document.getElementById('pageSimulateScanBtn');
     const pageResetBtn = document.getElementById('pageResetAttBtn');
+    const pageLockBtn = document.getElementById('pageLockHostBtn');
 
     if (pageTable) {
       bindTableCellHandlers(pageTable, pageMonthKey, renderProtectedAttendancePage);
@@ -410,6 +421,18 @@
       renderProtectedAttendancePage();
       if (attModal?.classList.contains('open')) renderAttendanceTable();
       showToast('Attendance demo records restored to defaults');
+    });
+    pageLockBtn?.addEventListener('click', () => {
+      try {
+        localStorage.removeItem('svm_host_machine');
+      } catch (_) {}
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '') {
+        showToast('Host view stays active on localhost (public domains stay locked)');
+        return;
+      }
+      syncHostVisibility();
+      renderProtectedAttendancePage();
+      showToast('Host Menu Hidden');
     });
   }
 
