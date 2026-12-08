@@ -45,6 +45,7 @@ body {
   overflow-x: clip;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: rgba(8, 127, 131, 0.14);
 }
 
 body.modal-open,
@@ -55,6 +56,7 @@ body.menu-open {
 a {
   color: inherit;
   text-decoration: none;
+  touch-action: manipulation;
 }
 
 img {
@@ -67,6 +69,18 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+.legal-card code,
+.legal-card a,
+.contact-list li,
+.contact-list a,
+.dev-list li {
+  overflow-wrap: anywhere;
 }
 
 :focus-visible {
@@ -149,7 +163,12 @@ header.scrolled::before {
   align-items: center;
   gap: 12px;
   min-width: 0;
-  flex-shrink: 0;
+  flex-shrink: 1;
+}
+
+.brand > span {
+  min-width: 0;
+  overflow: hidden;
 }
 
 .brand img {
@@ -168,6 +187,8 @@ header.scrolled::before {
   letter-spacing: 0.045em;
   color: var(--ink);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand small {
@@ -176,6 +197,8 @@ header.scrolled::before {
   font-size: 11px;
   margin-top: 2px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .navlinks {

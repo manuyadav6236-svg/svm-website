@@ -201,8 +201,23 @@
   }
 
   .wrap {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+
+  .nav {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    gap: 8px;
+  }
+
+  footer {
+    padding-bottom: max(26px, calc(16px + env(safe-area-inset-bottom)));
+  }
+
+  .to-top {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(18px, calc(12px + env(safe-area-inset-bottom)));
   }
 
   .hero.campus-hero {
@@ -468,12 +483,42 @@
 }
 
 @media (max-width: 400px) {
+  .brand img {
+    width: 35px;
+    height: 35px;
+  }
+
   .brand b {
     font-size: 10px;
   }
 
   .brand small {
     font-size: 8.2px;
+  }
+
+  .menu-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .host-att-btn {
+    padding: 7px 9px;
+    font-size: 10.5px;
+  }
+
+  .campus-hero h1 {
+    font-size: clamp(28px, 8.5vw, 36px);
+  }
+
+  .section h2,
+  .page-hero h1 {
+    font-size: clamp(24px, 7vw, 32px);
+  }
+
+  .student-visual .chip-book,
+  .student-visual .chip-star {
+    padding: 7px 10px;
+    font-size: 10px;
   }
 
   .features,
@@ -485,5 +530,50 @@
   .gallery-card,
   .gallery-card img {
     min-height: 200px;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav {
+    padding-left: 10px;
+    padding-right: 10px;
+    gap: 6px;
+  }
+
+  .nav-actions {
+    gap: 6px;
+  }
+
+  .mobile-drawer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .navlinks {
+    left: 10px;
+    right: 10px;
+    padding: 12px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero.campus-hero {
+    min-height: 380px;
+  }
+
+  .campus-hero .hero-copy {
+    padding: 38px 0;
+  }
+
+  .navlinks {
+    max-height: calc(100vh - var(--header-h) - 14px);
+    max-height: calc(100dvh - var(--header-h) - 14px);
+  }
+
+  .lightbox-stage {
+    max-height: 58vh;
+  }
+
+  .lightbox-stage img {
+    max-height: 54vh;
   }
 }
