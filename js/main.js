@@ -51,6 +51,12 @@
       const labelSpan = mobileThemeBtn.querySelector?.('[data-theme-label]');
       if (labelSpan) labelSpan.textContent = isDark ? '☀️ Dark Mode Active' : '🌙 Light Mode Active';
     }
+    document.querySelectorAll?.('[data-svm-action="toggle-theme"]').forEach((btn) => {
+      btn.setAttribute('aria-checked', String(isDark));
+      btn.setAttribute('aria-pressed', String(isDark));
+      const labelSpan = btn.querySelector?.('[data-theme-label]');
+      if (labelSpan) labelSpan.textContent = isDark ? '☀️ Dark Mode Active' : '🌙 Light Mode Active';
+    });
   }
 
   function toggleTheme() {
@@ -77,7 +83,9 @@
     const ids = ['lightbox', 'attModal', 'noticeModal'];
     const anyOpen = ids.some((id) => document.getElementById(id)?.classList.contains('open'));
     const anyClosing = ids.some((id) => document.getElementById(id)?.classList.contains('is-closing'));
-    const menuOpen = document.getElementById('navLinks')?.classList.contains('open');
+    const menuOpen =
+      document.getElementById('navLinks')?.classList.contains('open') ||
+      document.getElementById('desktopMenuPanel')?.classList.contains('open');
 
     document.body.classList.toggle('modal-open', anyOpen && !anyClosing);
     document.body.classList.toggle('modal-closing', anyClosing);
@@ -103,13 +111,15 @@
   };
 
   /* ------------------------------------------------------------------------
-     3. Active Page Indicator & Bulletproof Mobile Drawer Menu
+     3. Active Page Indicator, Mobile Drawer & Laptop 3-Line Quick Menu
      ------------------------------------------------------------------------ */
   const menuBtn = document.getElementById('menuBtn');
   const navLinks = document.getElementById('navLinks');
   let navBackdrop = document.getElementById('navBackdrop');
+  let desktopMenuPanel = document.getElementById('desktopMenuPanel');
   const navOriginalParent = navLinks?.parentNode || null;
   const navOriginalNext = navLinks?.nextSibling || null;
+  const currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
   if (navLinks && !navBackdrop) {
     navBackdrop = document.createElement('div');
@@ -118,11 +128,68 @@
     document.body.appendChild(navBackdrop);
   }
 
+  if (menuBtn && navLinks && !desktopMenuPanel) {
+    desktopMenuPanel = document.createElement('div');
+    desktopMenuPanel.id = 'desktopMenuPanel';
+    desktopMenuPanel.className = 'desktop-menu-panel';
+    desktopMenuPanel.setAttribute('aria-label', 'Quick Navigation Menu');
+    desktopMenuPanel.innerHTML = `
+      <span class="mobile-drawer-heading">All Website Pages</span>
+      <div class="desktop-menu-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About Us</a>
+        <a href="academics.html">Academics</a>
+        <a href="facilities.html">Facilities</a>
+        <a href="campus.html">Campus Life</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="committee.html">Committee</a>
+        <a href="notices.html">Notices</a>
+        <a href="contact.html">Contact Us</a>
+        <a href="developer.html">Developer</a>
+      </div>
+
+      <div class="mobile-drawer-section">
+        <span class="mobile-drawer-heading">Attendance, Policies &amp; Support</span>
+        <div class="mobile-drawer-grid">
+          <a class="mobile-drawer-chip full" href="attendance.html">📋 Teachers' Attendance (Host)</a>
+          <a class="mobile-drawer-chip" href="privacy-policy.html">🔒 Privacy Policy</a>
+          <a class="mobile-drawer-chip" href="terms.html">📜 Terms &amp; Conditions</a>
+          <a class="mobile-drawer-chip" href="tel:+917538997169">📞 Call Helpline</a>
+          <a class="mobile-drawer-chip" href="mailto:svmrkl@gmail.com">✉️ Email School</a>
+        </div>
+      </div>
+
+      <div class="mobile-drawer-section">
+        <span class="mobile-drawer-heading">Display Theme</span>
+        <button class="mobile-theme-btn" type="button" data-svm-action="toggle-theme" role="switch" aria-checked="false" aria-pressed="false">
+          <span data-theme-label>🌙 Light Mode Active</span>
+          <span class="mini-switch" aria-hidden="true"><span class="mini-switch-knob"></span></span>
+        </button>
+      </div>
+
+      <div class="mobile-drawer-section host-only-block">
+        <span class="mobile-drawer-heading">Host &amp; Developer Controls</span>
+        <div class="mobile-drawer-grid">
+          <button class="mobile-drawer-chip" type="button" data-svm-action="open-att">📋 Attendance Modal</button>
+          <a class="mobile-drawer-chip" href="attendance.html">🗂️ Attendance Page</a>
+          <button class="mobile-drawer-chip" type="button" data-svm-action="sim-scan">📷 Simulate Scan</button>
+          <button class="mobile-drawer-chip" type="button" data-svm-action="reset-demo">🔄 Reset Demo</button>
+          <button class="mobile-drawer-chip full" type="button" data-svm-action="lock-host">🔒 Hide Host Controls</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(desktopMenuPanel);
+
+    const desktopThemeBtn = desktopMenuPanel.querySelector?.('[data-svm-action="toggle-theme"]');
+    desktopThemeBtn?.addEventListener('click', toggleTheme);
+    applyTheme(getActiveTheme(), false);
+  }
+
   // Portal #navLinks to <body> on mobile/tablet so sticky <header> backdrop-filter
   // can never trap or clip fixed-position drawer height on Android WebViews.
   function syncDrawerPortal() {
     if (!navLinks || !navOriginalParent) return;
-    const isMobile = window.innerWidth <= 1220;
+    const isMobile = window.innerWidth <= 1240;
     if (isMobile) {
       if (navLinks.parentNode !== document.body) {
         document.body.appendChild(navLinks);
@@ -136,10 +203,28 @@
     }
   }
 
+  function isAnyMenuOpen() {
+    return Boolean(navLinks?.classList.contains('open') || desktopMenuPanel?.classList.contains('open'));
+  }
+
   function setMenuState(open, restoreFocus = false) {
     if (!navLinks || !menuBtn) return;
-    if (open) syncDrawerPortal();
-    navLinks.classList.toggle('open', open);
+    const isMobile = window.innerWidth <= 1240;
+
+    if (open) {
+      if (isMobile) {
+        syncDrawerPortal();
+        desktopMenuPanel?.classList.remove('open');
+        navLinks.classList.add('open');
+      } else {
+        navLinks.classList.remove('open');
+        desktopMenuPanel?.classList.add('open');
+      }
+    } else {
+      navLinks.classList.remove('open');
+      desktopMenuPanel?.classList.remove('open');
+    }
+
     if (navBackdrop) navBackdrop.classList.toggle('open', open);
     menuBtn.classList.toggle('is-open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
@@ -147,7 +232,8 @@
     window.svmSyncBodyScrollLock();
 
     if (open) {
-      const firstLink = navLinks.querySelector?.('a');
+      const container = isMobile ? navLinks : desktopMenuPanel;
+      const firstLink = container?.querySelector?.('a');
       firstLink?.focus?.({ preventScroll: true });
     } else if (restoreFocus) {
       menuBtn.focus?.({ preventScroll: true });
@@ -162,10 +248,14 @@
     syncDrawerPortal();
     menuBtn.setAttribute('aria-expanded', 'false');
     menuBtn.addEventListener('click', () => {
-      setMenuState(!navLinks.classList.contains('open'));
+      setMenuState(!isAnyMenuOpen());
     });
 
     navLinks.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setMenuState(false));
+    });
+
+    desktopMenuPanel?.querySelectorAll?.('a').forEach((link) => {
       link.addEventListener('click', () => setMenuState(false));
     });
 
@@ -175,15 +265,15 @@
 
     window.addEventListener('resize', () => {
       syncDrawerPortal();
-      if (window.innerWidth > 1220 && navLinks.classList.contains('open')) {
+      if (isAnyMenuOpen()) {
         setMenuState(false);
       }
     });
   }
 
-  const currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
-  if (navLinks) {
-    navLinks.querySelectorAll('a').forEach((link) => {
+  [navLinks, desktopMenuPanel].forEach((container) => {
+    if (!container) return;
+    container.querySelectorAll('a').forEach((link) => {
       const href = (link.getAttribute('href') || '').split('#')[0].toLowerCase();
       const isMatch = href === currentFile || (currentFile === '' && href === 'index.html');
       if (isMatch) {
@@ -194,7 +284,7 @@
         link.removeAttribute('aria-current');
       }
     });
-  }
+  });
 
   /* ------------------------------------------------------------------------
      4. Smooth Multi-Page Navigation Transition
@@ -486,7 +576,7 @@
      9. Global Escape Key for Mobile Menu
      ------------------------------------------------------------------------ */
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && navLinks?.classList.contains('open')) {
+    if (e.key === 'Escape' && isAnyMenuOpen()) {
       setMenuState(false, true);
     }
   });

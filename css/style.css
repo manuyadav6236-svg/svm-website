@@ -294,9 +294,9 @@ header.scrolled::before {
   box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
 }
 
-/* Mobile Menu Button & Animated 3-Line Hamburger Icon */
+/* Menu Button (Visible on Desktop/Laptop & Mobile) & Animated 3-Line Hamburger Icon */
 .menu-btn {
-  display: none;
+  display: inline-flex;
   width: 42px;
   height: 42px;
   border: 1px solid var(--line);
@@ -304,9 +304,67 @@ header.scrolled::before {
   border-radius: 12px;
   color: var(--ink);
   cursor: pointer;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.desktop-menu-panel {
+  position: fixed;
+  top: calc(var(--header-h) + 8px);
+  right: 20px;
+  width: min(370px, calc(100vw - 32px));
+  max-height: calc(100vh - var(--header-h) - 24px);
+  max-height: calc(100dvh - var(--header-h) - 24px);
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: 0 24px 60px rgba(16, 45, 67, 0.22);
+  z-index: 70;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.22s ease;
+}
+
+[data-theme="dark"] .desktop-menu-panel {
+  background: #0f202f;
+  box-shadow: 0 24px 60px rgba(2, 8, 15, 0.68);
+}
+
+.desktop-menu-panel.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.desktop-menu-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.desktop-menu-links a {
+  padding: 9px 11px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.desktop-menu-links a:hover,
+.desktop-menu-links a.active {
+  background: var(--mint);
+  color: var(--teal);
+  border-color: var(--line);
 }
 
 .menu-btn:hover {

@@ -501,23 +501,18 @@
     window.markFaceAttendance(target.id, 7);
   });
 
-  // Mobile 3-lines drawer Host & Developer Controls (visible only when host mode is active)
-  const drawerOpenAttBtn = document.getElementById('drawerOpenAttBtn');
-  const drawerSimScanBtn = document.getElementById('drawerSimScanBtn');
-  const drawerResetDemoBtn = document.getElementById('drawerResetDemoBtn');
-  const drawerLockHostBtn = document.getElementById('drawerLockHostBtn');
-
-  drawerOpenAttBtn?.addEventListener('click', () => {
+  // Mobile & Desktop 3-lines drawer Host & Developer Controls
+  function handleOpenAttAction() {
     window.svmCloseMenu?.();
     openAttModal();
-  });
+  }
 
-  drawerSimScanBtn?.addEventListener('click', () => {
+  function handleSimScanAction() {
     const target = teachers.find((t) => savedData[t.id][7] !== 'P') || teachers[0];
     window.markFaceAttendance(target.id, 7);
-  });
+  }
 
-  drawerResetDemoBtn?.addEventListener('click', () => {
+  function handleResetDemoAction() {
     try {
       localStorage.removeItem('svm_att_dec2026');
       localStorage.removeItem('svm_att_nov2026');
@@ -527,9 +522,9 @@
     if (attModal?.classList.contains('open')) renderAttendanceTable();
     renderProtectedAttendancePage();
     showToast('Attendance demo records reset');
-  });
+  }
 
-  drawerLockHostBtn?.addEventListener('click', () => {
+  function handleLockHostAction() {
     try {
       localStorage.removeItem('svm_host_machine');
     } catch (_) {}
@@ -542,7 +537,17 @@
     if (attModal?.classList.contains('open')) closeAttModal();
     window.svmCloseMenu?.();
     showToast('Host Menu Hidden');
-  });
+  }
+
+  document.getElementById('drawerOpenAttBtn')?.addEventListener('click', handleOpenAttAction);
+  document.getElementById('drawerSimScanBtn')?.addEventListener('click', handleSimScanAction);
+  document.getElementById('drawerResetDemoBtn')?.addEventListener('click', handleResetDemoAction);
+  document.getElementById('drawerLockHostBtn')?.addEventListener('click', handleLockHostAction);
+
+  document.querySelectorAll?.('[data-svm-action="open-att"]').forEach((el) => el.addEventListener('click', handleOpenAttAction));
+  document.querySelectorAll?.('[data-svm-action="sim-scan"]').forEach((el) => el.addEventListener('click', handleSimScanAction));
+  document.querySelectorAll?.('[data-svm-action="reset-demo"]').forEach((el) => el.addEventListener('click', handleResetDemoAction));
+  document.querySelectorAll?.('[data-svm-action="lock-host"]').forEach((el) => el.addEventListener('click', handleLockHostAction));
 
   window.closeAttModal = closeAttModal;
 })();
