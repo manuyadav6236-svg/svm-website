@@ -144,13 +144,15 @@
         <a href="gallery.html">Gallery</a>
         <a href="committee.html">Committee</a>
         <a href="notices.html">Notices</a>
+        <a href="diary.html">Digital Diary</a>
         <a href="contact.html">Contact Us</a>
         <a href="developer.html">Developer</a>
       </div>
 
       <div class="mobile-drawer-section">
-        <span class="mobile-drawer-heading">Attendance, Policies &amp; Support</span>
+        <span class="mobile-drawer-heading">Portals, Policies &amp; Support</span>
         <div class="mobile-drawer-grid">
+          <a class="mobile-drawer-chip full" href="diary.html">📘 SVM Smart Digital School Diary</a>
           <a class="mobile-drawer-chip full" href="attendance.html">📋 Teachers' Attendance (Host)</a>
           <a class="mobile-drawer-chip" href="privacy-policy.html">🔒 Privacy Policy</a>
           <a class="mobile-drawer-chip" href="terms.html">📜 Terms &amp; Conditions</a>
