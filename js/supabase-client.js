@@ -181,8 +181,18 @@
     return Array.isArray(data) ? data[0] || null : data;
   }
 
-  async function signUp(email, password, metadata) {
-    var data = await rawRequest('/auth/v1/signup', {
+  function getRedirectUrl(explicit) {
+    if (explicit) return explicit;
+    if (global.location && global.location.href) {
+      return String(global.location.href).split('#')[0].split('?')[0];
+    }
+    return '';
+  }
+
+  async function signUp(email, password, metadata, redirectTo) {
+    var redir = getRedirectUrl(redirectTo);
+    var endpoint = '/auth/v1/signup' + (redir ? '?redirect_to=' + encodeURIComponent(redir) : '');
+    var data = await rawRequest(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -200,6 +210,46 @@
       user: (session && session.user) || (data && data.user) || data || null,
       emailConfirmationRequired: !session
     };
+  }
+
+  async function resendVerificationEmail(email, redirectTo) {
+    var redir = getRedirectUrl(redirectTo);
+    var endpoint = '/auth/v1/resend' + (redir ? '?redirect_to=' + encodeURIComponent(redir) : '');
+    return rawRequest(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'signup',
+        email: String(email || '').trim().toLowerCase()
+      })
+    }, false);
+  }
+
+  function consumeAuthHashFromUrl() {
+    try {
+      if (!global.location || !global.location.hash) return null;
+      var rawHash = String(global.location.hash).replace(/^#/, '');
+      if (rawHash.indexOf('access_token=') === -1) return null;
+      var params = new URLSearchParams(rawHash);
+      var accessToken = params.get('access_token');
+      if (!accessToken) return null;
+      var session = normalizeSession({
+        access_token: accessToken,
+        refresh_token: params.get('refresh_token') || '',
+        token_type: params.get('token_type') || 'bearer',
+        expires_in: Number(params.get('expires_in') || 3600)
+      });
+      saveSession(session);
+      if (global.history && typeof global.history.replaceState === 'function') {
+        global.history.replaceState(null, '', String(global.location.href).split('#')[0]);
+      }
+      return {
+        session: session,
+        type: params.get('type') || 'signup'
+      };
+    } catch (_) {
+      return null;
+    }
   }
 
   // Creates an Auth user via signup WITHOUT overwriting the current Admin's active session.
@@ -516,6 +566,8 @@
     refreshSession: refreshSession,
     testConnection: testConnection,
     signUp: signUp,
+    resendVerificationEmail: resendVerificationEmail,
+    consumeAuthHashFromUrl: consumeAuthHashFromUrl,
     createAccountWithoutSwitchingSession: createAccountWithoutSwitchingSession,
     signIn: signIn,
     signOut: signOut,

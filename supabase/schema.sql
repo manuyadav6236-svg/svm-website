@@ -14,7 +14,24 @@ create table if not exists public.profiles (
   role text not null check (role in ('admin', 'teacher', 'student')) default 'student',
   phone text default '',
   avatar_url text default '',
+  email_verified boolean not null default false,
+  admin_request_status text not null check (admin_request_status in ('none', 'pending', 'approved', 'rejected')) default 'none',
   is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.profiles add column if not exists email_verified boolean not null default false;
+alter table public.profiles add column if not exists admin_request_status text not null default 'none';
+
+-- 1b. Admin Invite Codes (Only Admins can create/view/revoke; verified users redeem via RPC)
+create table if not exists public.admin_invites (
+  id uuid primary key default gen_random_uuid(),
+  invite_code text unique not null,
+  label text default 'School Staff Admin Invite',
+  max_uses int not null default 5,
+  uses_count int not null default 0,
+  is_active boolean not null default true,
+  created_by uuid references public.profiles(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -434,41 +451,139 @@ set search_path = public
 as $$
 declare
   result public.profiles;
+  is_verified boolean;
 begin
   if auth.uid() is null then
     raise exception 'Authentication required';
   end if;
+  select (email_confirmed_at is not null) into is_verified from auth.users where id = auth.uid();
+  if not coalesce(is_verified, false) then
+    raise exception 'Please verify your Gmail address via the confirmation link before activating Admin access.';
+  end if;
   if exists (select 1 from public.profiles where role = 'admin') then
     raise exception 'An administrator already exists';
   end if;
-  insert into public.profiles (id, email, full_name, role, is_active)
-  values (auth.uid(), admin_email, admin_full_name, 'admin', true)
+  insert into public.profiles (id, email, full_name, role, email_verified, admin_request_status, is_active)
+  values (auth.uid(), admin_email, admin_full_name, 'admin', true, 'approved', true)
   on conflict (id) do update
     set full_name = excluded.full_name,
         email = excluded.email,
         role = 'admin',
+        email_verified = true,
+        admin_request_status = 'approved',
         is_active = true
   returning * into result;
   return result;
 end;
 $$;
 
--- Trigger to auto-create basic student profile row on auth signup (if not bootstrapped as admin)
+-- Verified Gmail user redeems an active School Admin Invite Code
+create or replace function public.redeem_admin_invite(code_input text)
+returns public.profiles
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  inv public.admin_invites;
+  result public.profiles;
+  is_verified boolean;
+begin
+  if auth.uid() is null then
+    raise exception 'Please sign in first.';
+  end if;
+  select (email_confirmed_at is not null) into is_verified from auth.users where id = auth.uid();
+  if not coalesce(is_verified, false) then
+    raise exception 'Verify your Gmail address before redeeming an Admin Invite Code.';
+  end if;
+  select * into inv
+  from public.admin_invites
+  where upper(trim(invite_code)) = upper(trim(code_input))
+    and is_active = true
+    and uses_count < max_uses
+  limit 1;
+  if inv.id is null then
+    raise exception 'Invalid, expired, or exhausted Admin Invite Code.';
+  end if;
+
+  update public.admin_invites set uses_count = uses_count + 1 where id = inv.id;
+
+  update public.profiles
+  set role = 'admin',
+      email_verified = true,
+      admin_request_status = 'approved',
+      is_active = true
+  where id = auth.uid()
+  returning * into result;
+
+  return result;
+end;
+$$;
+
+-- Existing Admin approves or rejects a pending Admin access request
+create or replace function public.approve_admin_request(target_profile_id uuid, approve boolean)
+returns public.profiles
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  result public.profiles;
+begin
+  if not public.is_admin() then
+    raise exception 'Only an existing School Administrator can approve Admin accounts.';
+  end if;
+  update public.profiles
+  set role = case when approve then 'admin' else role end,
+      admin_request_status = case when approve then 'approved' else 'rejected' end,
+      is_active = case when approve then true else is_active end
+  where id = target_profile_id
+  returning * into result;
+  return result;
+end;
+$$;
+
+-- Trigger to auto-create basic profile row on auth signup & sync Gmail verification
 create or replace function public.handle_new_auth_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  req_status text;
 begin
-  insert into public.profiles (id, email, full_name, role)
+  req_status := case
+    when (new.raw_user_meta_data->>'admin_request_status') = 'pending' then 'pending'
+    else 'none'
+  end;
+  insert into public.profiles (id, email, full_name, role, email_verified, admin_request_status)
   values (
     new.id,
     coalesce(new.email, ''),
     coalesce(new.raw_user_meta_data->>'full_name', split_part(coalesce(new.email, 'User'), '@', 1)),
-    'student'
+    'student',
+    (new.email_confirmed_at is not null),
+    req_status
   )
-  on conflict (id) do nothing;
+  on conflict (id) do update
+    set email_verified = (new.email_confirmed_at is not null);
+  return new;
+end;
+$$;
+
+create or replace function public.handle_auth_user_verified()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.email_confirmed_at is not null and old.email_confirmed_at is null then
+    update public.profiles
+    set email_verified = true
+    where id = new.id;
+  end if;
   return new;
 end;
 $$;
@@ -478,10 +593,16 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_auth_user();
 
+drop trigger if exists on_auth_user_verified on auth.users;
+create trigger on_auth_user_verified
+  after update of email_confirmed_at on auth.users
+  for each row execute function public.handle_auth_user_verified();
+
 -- ============================================================================
 -- Enable Row Level Security (RLS) on Every Table
 -- ============================================================================
 alter table public.profiles enable row level security;
+alter table public.admin_invites enable row level security;
 alter table public.school_settings enable row level security;
 alter table public.classes enable row level security;
 alter table public.subjects enable row level security;
@@ -515,6 +636,9 @@ create policy "profiles_update_own_safe_or_admin" on public.profiles
   for update using (id = auth.uid() or public.is_admin())
   with check (public.is_admin() or (id = auth.uid() and role = public.current_user_role()));
 create policy "profiles_admin_all" on public.profiles
+  for all using (public.is_admin()) with check (public.is_admin());
+
+create policy "admin_invites_admin_all" on public.admin_invites
   for all using (public.is_admin()) with check (public.is_admin());
 
 -- School Settings, Classes, Subjects, Holidays, Events, Birthdays, Gallery (Readable by authenticated users, managed by Admin)

@@ -45,6 +45,7 @@
       users: [], // { id, email, password_hash, salt, full_name, created_at }
       tables: {
         profiles: [],
+        admin_invites: [],
         school_settings: [{
           id: 1,
           school_name: 'Saraswati Vidya Mandir',
@@ -210,6 +211,7 @@
     var stuClassId = ctx.student ? ctx.student.class_id : null;
     var stuId = ctx.student ? ctx.student.id : null;
 
+    if (table === 'admin_invites') return [];
     if (table === 'profiles') {
       if (ctx.role === 'teacher') return rows.slice();
       return rows.filter(function (r) { return r.id === ctx.uid; });
@@ -349,6 +351,11 @@
     if (!copy.id && table !== 'school_settings') copy.id = genId();
     if (!copy.created_at) copy.created_at = new Date().toISOString();
     if (table === 'school_settings') copy.id = 1;
+    if (table === 'admin_invites') {
+      if (copy.is_active === undefined) copy.is_active = true;
+      if (copy.uses_count === undefined) copy.uses_count = 0;
+      if (copy.max_uses === undefined) copy.max_uses = 5;
+    }
     if (table === 'exams' && !copy.academic_session) copy.academic_session = '2026-2027';
     if (table === 'birthdays' && !copy.role_label) copy.role_label = 'Student';
     if (table === 'parent_feedback' && !copy.status) copy.status = 'Open';
@@ -389,6 +396,8 @@
       role: 'student',
       phone: '',
       avatar_url: '',
+      email_verified: false,
+      admin_request_status: (metadata && metadata.admin_request_status) === 'pending' ? 'pending' : 'none',
       is_active: true,
       created_at: now
     });
@@ -445,6 +454,7 @@
 
   async function rpc(fnName, params) {
     var db = loadDb();
+    if (!db.tables.admin_invites) db.tables.admin_invites = [];
     if (fnName === 'has_any_admin') {
       return db.tables.profiles.some(function (p) { return p.role === 'admin'; });
     }
@@ -459,6 +469,7 @@
         prof.role = 'admin';
         prof.full_name = (params && params.admin_full_name) || prof.full_name;
         prof.email = (params && params.admin_email) || prof.email;
+        prof.admin_request_status = 'approved';
         prof.is_active = true;
       } else {
         prof = {
@@ -466,6 +477,8 @@
           email: (params && params.admin_email) || sess.user.email,
           full_name: (params && params.admin_full_name) || 'School Admin',
           role: 'admin',
+          email_verified: false,
+          admin_request_status: 'approved',
           is_active: true,
           created_at: new Date().toISOString()
         };
@@ -473,6 +486,38 @@
       }
       saveDb(db);
       return prof;
+    }
+    if (fnName === 'redeem_admin_invite') {
+      var s = loadSession();
+      if (!s || !s.user) throw new Error('Please sign in first.');
+      var code = String((params && params.code_input) || '').trim().toUpperCase();
+      var inv = db.tables.admin_invites.find(function (i) {
+        return String(i.invite_code || '').trim().toUpperCase() === code && i.is_active && Number(i.uses_count || 0) < Number(i.max_uses || 1);
+      });
+      if (!inv) throw new Error('Invalid, expired, or exhausted Admin Invite Code.');
+      inv.uses_count = Number(inv.uses_count || 0) + 1;
+      var p = db.tables.profiles.find(function (x) { return x.id === s.user.id; });
+      if (!p) throw new Error('Profile not found.');
+      p.role = 'admin';
+      p.admin_request_status = 'approved';
+      p.is_active = true;
+      saveDb(db);
+      return p;
+    }
+    if (fnName === 'approve_admin_request') {
+      var ctx = currentUserContext(db);
+      if (!isAdmin(ctx)) throw new Error('Only an existing School Administrator can approve Admin accounts.');
+      var target = db.tables.profiles.find(function (x) { return x.id === params.target_profile_id; });
+      if (!target) throw new Error('Target profile not found.');
+      if (params.approve) {
+        target.role = 'admin';
+        target.admin_request_status = 'approved';
+        target.is_active = true;
+      } else {
+        target.admin_request_status = 'rejected';
+      }
+      saveDb(db);
+      return target;
     }
     throw new Error('Unknown RPC function: ' + fnName);
   }

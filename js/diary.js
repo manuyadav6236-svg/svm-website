@@ -21,6 +21,7 @@
     user: null,
     profile: null,
     hasAdmin: true,
+    pendingVerifyEmail: '',
     filters: {
       search: '',
       classId: '',
@@ -39,6 +40,7 @@
       teacherAssignments: [],
       students: [],
       profiles: [],
+      adminInvites: [],
       studentRow: null,
       teacherRow: null,
       timetables: [],
@@ -171,6 +173,9 @@
       safeSelect('fee_records', { order: 'due_date.desc,created_at.desc' }),
       role === 'admin' || role === 'teacher'
         ? safeSelect('profiles', { order: 'full_name.asc' })
+        : Promise.resolve([]),
+      role === 'admin'
+        ? safeSelect('admin_invites', { order: 'created_at.desc' })
         : Promise.resolve([])
     ]);
 
@@ -201,6 +206,7 @@
     d.achievements = base[23] || [];
     d.fees = base[24] || [];
     d.profiles = base[25] || [];
+    d.adminInvites = base[26] || [];
 
     d.studentRow = d.students.find(function (s) { return s.profile_id === state.profile.id; }) || null;
     d.teacherRow = d.teachers.find(function (t) { return t.profile_id === state.profile.id; }) || null;
@@ -227,6 +233,11 @@
     render();
 
     var api = getBackend();
+    var hashResult = null;
+    if (isCloudMode() && typeof global.SVMSupabase.consumeAuthHashFromUrl === 'function') {
+      hashResult = global.SVMSupabase.consumeAuthHashFromUrl();
+    }
+
     try {
       state.hasAdmin = Boolean(await api.rpc('has_any_admin', {}));
     } catch (_) {
@@ -236,9 +247,42 @@
     var user = await api.getUser();
     if (user && user.id) {
       state.user = user;
-      var profRows = await safeSelect('profiles', { filters: { id: 'eq.' + user.id }, limit: 1 });
-      state.profile = profRows && profRows[0] ? profRows[0] : null;
+      if (!state.hasAdmin && isCloudMode()) {
+        try {
+          state.profile = await api.rpc('bootstrap_first_admin', {
+            admin_full_name: (user.user_metadata && user.user_metadata.full_name) || (user.email || 'Admin').split('@')[0],
+            admin_email: user.email || ''
+          });
+          state.hasAdmin = true;
+          notify('Gmail verified! Your Primary School Admin account is now active & listed.', 'success');
+        } catch (_) {
+          // Will fall through to normal profile check
+        }
+      }
+
+      if (!state.profile) {
+        var savedInvite = '';
+        try { savedInvite = (global.localStorage && global.localStorage.getItem('svm_pending_invite_code')) || ''; } catch (_) {}
+        if (savedInvite) {
+          try {
+            state.profile = await api.rpc('redeem_admin_invite', { code_input: savedInvite });
+            try { if (global.localStorage) global.localStorage.removeItem('svm_pending_invite_code'); } catch (_) {}
+            notify('Gmail verified & Admin Invite Code activated! Your Admin account is now listed.', 'success');
+          } catch (_) {
+            // Fall through to profile fetch
+          }
+        }
+      }
+
+      if (!state.profile) {
+        var profRows = await safeSelect('profiles', { filters: { id: 'eq.' + user.id }, limit: 1 });
+        state.profile = profRows && profRows[0] ? profRows[0] : null;
+      }
+
       if (state.profile) {
+        if (hashResult && state.banner == null) {
+          notify('Gmail verified and signed in to SVM Digital Campus!', 'success');
+        }
         if (!state.profile.is_active) {
           notify('Your account is currently deactivated. Please contact SVM School Administration.', 'error');
           await api.signOut();
@@ -392,50 +436,70 @@
   // ---- Screen 2: Auth & First-Run Admin Bootstrap ----
   function renderAuthScreen() {
     var tab = state.authTab;
+    var verifyBanner = state.pendingVerifyEmail
+      ? (
+        '<div class="diary-alert info" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">' +
+          '<span>Verification link sent to <strong>' + esc(state.pendingVerifyEmail) + '</strong>. Open your Gmail inbox, tap the verification link, and you will be redirected back automatically.</span>' +
+          (isCloudMode() ? '<button class="diary-btn-sm secondary" type="button" data-action="resend-verification">Resend Gmail Link</button>' : '') +
+        '</div>'
+      )
+      : '';
+
+    var modeHint = !isCloudMode()
+      ? '<div class="diary-alert warn" style="margin-bottom:14px">Running in <strong>Built-in Device Mode</strong> (saves locally on this device without sending emails). Want real Gmail verification links sent to users? <button class="diary-btn-sm secondary" type="button" data-action="open-setup" style="margin-left:6px">Connect Supabase (2 min)</button></div>'
+      : '';
+
     return (
       renderBannerHtml() +
+      verifyBanner +
       '<div class="diary-auth-wrap">' +
         '<div class="diary-card">' +
           '<div class="diary-seg" role="tablist">' +
             (!state.hasAdmin ? '<button type="button" class="' + (tab === 'bootstrap' ? 'active' : '') + '" data-auth-tab="bootstrap">1st-Run Admin Setup</button>' : '') +
             '<button type="button" class="' + (tab === 'signin' ? 'active' : '') + '" data-auth-tab="signin">Portal Sign In</button>' +
-            '<button type="button" class="' + (tab === 'signup' ? 'active' : '') + '" data-auth-tab="signup">New User Registration</button>' +
+            '<button type="button" class="' + (tab === 'signup' ? 'active' : '') + '" data-auth-tab="signup">Create Account (Gmail)</button>' +
           '</div>' +
           (tab === 'bootstrap' && !state.hasAdmin
             ? (
-              '<div class="diary-alert warn">No School Administrator exists in your database yet. Create the primary Admin account below to initialize SVM Digital Campus.</div>' +
+              '<div class="diary-alert info">No School Administrator exists yet. Create the primary Admin account with your Gmail — once verified, your account is automatically activated and listed as Portal Admin.</div>' +
+              modeHint +
               '<form class="diary-form" id="bootstrapAdminForm">' +
-                '<div class="field"><label for="bootName">Administrator Full Name</label><input id="bootName" name="full_name" required placeholder="e.g. Principal / School Admin"></div>' +
-                '<div class="field"><label for="bootEmail">Official Email</label><input id="bootEmail" name="email" type="email" required placeholder="admin@svmrkl.edu.in"></div>' +
+                '<div class="field"><label for="bootName">Administrator Full Name</label><input id="bootName" name="full_name" required placeholder="e.g. Lalla Yadav / Principal"></div>' +
+                '<div class="field"><label for="bootEmail">Gmail / Official Email</label><input id="bootEmail" name="email" type="email" required placeholder="yourname@gmail.com"></div>' +
                 '<div class="field"><label for="bootPass">Password (min 6 characters)</label><input id="bootPass" name="password" type="password" minlength="6" required></div>' +
-                '<button class="btn primary" type="submit"' + (state.busy ? ' disabled' : '') + '>Create Initial School Admin</button>' +
+                '<button class="btn primary" type="submit"' + (state.busy ? ' disabled' : '') + '>Create &amp; Verify Primary Admin</button>' +
               '</form>'
             )
             : tab === 'signup'
             ? (
-              '<p class="diary-subtext" style="margin-bottom:14px">Self-registered accounts are created with standard <strong>Student</strong> permissions by database policy. School Admin then links your Admission No. and Class.</p>' +
+              '<p class="diary-subtext" style="margin-bottom:12px">Register with your Gmail address. After verifying your Gmail, enter a <strong>School Admin Invite Code</strong> for instant Admin activation, or request approval from an existing Admin.</p>' +
+              modeHint +
               '<form class="diary-form" id="signUpForm">' +
-                '<div class="field"><label for="upName">Full Name</label><input id="upName" name="full_name" required></div>' +
-                '<div class="field"><label for="upEmail">Email Address</label><input id="upEmail" name="email" type="email" required></div>' +
+                '<div class="field"><label for="upName">Full Name</label><input id="upName" name="full_name" required placeholder="Full Name"></div>' +
+                '<div class="field"><label for="upEmail">Gmail / Email Address</label><input id="upEmail" name="email" type="email" required placeholder="yourname@gmail.com"></div>' +
                 '<div class="field"><label for="upPass">Password (min 6 characters)</label><input id="upPass" name="password" type="password" minlength="6" required></div>' +
-                '<button class="btn primary" type="submit"' + (state.busy ? ' disabled' : '') + '>Create Account</button>' +
+                '<div class="diary-form-row">' +
+                  '<div class="field"><label for="upPurpose">Account Purpose</label><select id="upPurpose" name="purpose"><option value="admin_request">Request School Admin Account</option><option value="student">Student / Parent Account</option></select></div>' +
+                  '<div class="field"><label for="upInvite">Admin Invite Code (Optional)</label><input id="upInvite" name="invite_code" placeholder="e.g. SVM-ADM-XXXX"></div>' +
+                '</div>' +
+                '<button class="btn primary" type="submit"' + (state.busy ? ' disabled' : '') + '>Create &amp; Verify Account</button>' +
               '</form>'
             )
             : (
-              '<p class="diary-subtext" style="margin-bottom:14px">Sign in with your SVM Digital Campus credentials. Your Student, Teacher, or Admin workspace loads automatically from your verified database role.</p>' +
+              '<p class="diary-subtext" style="margin-bottom:14px">Sign in with your SVM Digital Campus credentials. Your verified Student, Teacher, or Admin workspace loads automatically.</p>' +
               '<form class="diary-form" id="signInForm">' +
-                '<div class="field"><label for="inEmail">Email Address</label><input id="inEmail" name="email" type="email" required placeholder="name@example.com"></div>' +
+                '<div class="field"><label for="inEmail">Gmail / Email Address</label><input id="inEmail" name="email" type="email" required placeholder="yourname@gmail.com"></div>' +
                 '<div class="field"><label for="inPass">Password</label><input id="inPass" name="password" type="password" required></div>' +
                 '<button class="btn primary" type="submit"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Signing In…' : 'Sign In to Digital Diary') + '</button>' +
               '</form>'
             )) +
         '</div>' +
         '<div class="diary-card">' +
-          '<div class="diary-card-head"><h3>Role Access &amp; Data Isolation</h3></div>' +
+          '<div class="diary-card-head"><h3>How Verified Admin Listing Works</h3></div>' +
           '<div class="diary-item-list">' +
-            '<div class="diary-item"><strong>Student Portal</strong><span class="diary-subtext">Daily summary, timetable, subject classwork &amp; homework submissions, attendance %, exam marks, downloadable PDF report card, study materials, notices, calendar, birthdays, lost &amp; found, fees, and feedback.</span></div>' +
-            '<div class="diary-item"><strong>Teacher Portal</strong><span class="diary-subtext">Scoped strictly to assigned classes &amp; subjects via PostgreSQL RLS: daily attendance, classwork, homework &amp; deadlines, study PDF uploads, exam marks entry, performance reports, class notices, and parent replies.</span></div>' +
-            '<div class="diary-item"><strong>Admin Portal</strong><span class="diary-subtext">Full school management: classes, subjects, teacher assignments, timetables, students, notices, holidays, events, gallery, fees, parent feedback, user accounts, and school settings.</span></div>' +
+            '<div class="diary-item"><strong>1. Primary Admin Bootstrap</strong><span class="diary-subtext">The first Gmail-verified user automatically becomes School Admin and is listed in the Portal Admins directory.</span></div>' +
+            '<div class="diary-item"><strong>2. Invite Code or Approval</strong><span class="diary-subtext">Additional admins verify their Gmail first, then either enter a School Admin Invite Code or get 1-click approval from an existing Admin so strangers cannot hijack admin rights.</span></div>' +
+            '<div class="diary-item"><strong>3. Strict Role Scoping</strong><span class="diary-subtext">Students see only their own records; Teachers see only assigned classes/subjects; Admins manage the entire school.</span></div>' +
           '</div>' +
         '</div>' +
       '</div>'
@@ -847,6 +911,14 @@
             return '<tr><td>' + esc(f.term_label) + '</td><td>₹' + esc(f.amount) + '</td><td><span class="diary-badge ' + (f.status === 'Paid' ? '' : (f.status === 'Partial' ? 'gold' : 'coral')) + '">' + esc(f.status) + '</span></td><td>' + esc(f.receipt_no || '—') + '</td></tr>';
           }).join('') +
         '</tbody></table></div>' : '<div class="diary-empty">No fee records posted for your account yet.</div>') +
+        '<div class="diary-card-head" style="margin-top:18px"><h3>Admin Access &amp; Invite Code</h3></div>' +
+        '<p class="diary-subtext" style="margin-bottom:10px">Verification: <strong>' + (state.profile.email_verified ? 'Email Verified' : (isCloudMode() ? 'Pending Gmail Verification' : 'Built-in Device Account')) + '</strong> · Admin Request Status: <strong>' + esc(state.profile.admin_request_status || 'none') + '</strong></p>' +
+        '<form class="diary-form" id="redeemAdminInviteForm">' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+            '<input type="text" name="invite_code" required placeholder="Enter School Admin Invite Code" style="flex:1 1 180px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)">' +
+            '<button class="diary-btn-sm" type="submit"' + (state.busy ? ' disabled' : '') + '>Activate Admin Role</button>' +
+          '</div>' +
+        '</form>' +
       '</div>' +
       '<div class="diary-card"><div class="diary-card-head"><h3>Teacher-Parent Communication &amp; Feedback</h3></div>' +
         '<form class="diary-form" id="parentFeedbackForm" style="margin-bottom:16px">' +
@@ -1194,7 +1266,40 @@
     }
 
     if (tab === 'a-users') {
-      return '<div class="diary-card">' +
+      var listedAdmins = d.profiles.filter(function (p) { return p.role === 'admin'; });
+      var pendingAdmins = d.profiles.filter(function (p) { return p.admin_request_status === 'pending' && p.role !== 'admin'; });
+      return '<div class="diary-grid-2">' +
+        '<div class="diary-card"><div class="diary-card-head"><h3>Listed Portal Admins (' + listedAdmins.length + ')</h3></div>' +
+          (listedAdmins.length ? '<div class="diary-table-wrap"><table class="diary-table"><thead><tr><th>Admin Name</th><th>Gmail / Email</th><th>Verification</th><th>Status</th></tr></thead><tbody>' +
+            listedAdmins.map(function (adm) {
+              return '<tr><td><strong>' + esc(adm.full_name) + '</strong></td><td>' + esc(adm.email) + '</td><td><span class="diary-badge ' + (adm.email_verified ? '' : 'gold') + '">' + (adm.email_verified ? 'Gmail Verified' : 'Local / Direct') + '</span></td><td><span class="diary-badge">' + (adm.is_active ? 'Active' : 'Disabled') + '</span></td></tr>';
+            }).join('') +
+          '</tbody></table></div>' : '<div class="diary-empty">No admin accounts listed yet.</div>') +
+          '<div class="diary-card-head" style="margin-top:18px"><h3>Pending Admin Access Requests (' + pendingAdmins.length + ')</h3></div>' +
+          (pendingAdmins.length ? '<div class="diary-item-list">' + pendingAdmins.map(function (req) {
+            return '<div class="diary-item"><div class="diary-item-top"><strong>' + esc(req.full_name + ' (' + req.email + ')') + '</strong><span class="diary-badge ' + (req.email_verified ? '' : 'gold') + '">' + (req.email_verified ? 'Gmail Verified' : 'Pending Email Verify') + '</span></div>' +
+              '<div style="display:flex;gap:8px"><button class="diary-btn-sm" type="button" data-approve-admin="' + esc(req.id) + '" data-approve-val="true">Approve as Admin</button><button class="diary-btn-sm danger" type="button" data-approve-admin="' + esc(req.id) + '" data-approve-val="false">Reject</button></div>' +
+            '</div>';
+          }).join('') + '</div>' : '<div class="diary-empty">No pending Admin access requests right now.</div>') +
+        '</div>' +
+        '<div class="diary-card"><div class="diary-card-head"><h3>School Admin Invite Codes</h3></div>' +
+          '<p class="diary-subtext" style="margin-bottom:12px">Share an Invite Code with trusted staff. After verifying their Gmail account, entering this code promotes them to Admin and lists them automatically.</p>' +
+          '<form class="diary-form" id="adminGenerateInviteForm" style="margin-bottom:14px">' +
+            '<div class="diary-form-row-3">' +
+              '<div class="field"><label for="invCode">Invite Code (or leave auto)</label><input id="invCode" name="invite_code" placeholder="SVM-ADM-' + Math.floor(1000 + Math.random() * 9000) + '"></div>' +
+              '<div class="field"><label for="invLabel">Label</label><input id="invLabel" name="label" value="Office / Staff Admin"></div>' +
+              '<div class="field"><label for="invMax">Max Uses</label><input id="invMax" name="max_uses" type="number" min="1" max="50" value="5"></div>' +
+            '</div>' +
+            '<button class="diary-btn-sm" type="submit">Generate Admin Invite Code</button>' +
+          '</form>' +
+          (d.adminInvites.length ? '<div class="diary-table-wrap"><table class="diary-table"><thead><tr><th>Code</th><th>Label</th><th>Uses</th><th>Action</th></tr></thead><tbody>' +
+            d.adminInvites.map(function (inv) {
+              return '<tr><td><strong>' + esc(inv.invite_code) + '</strong></td><td>' + esc(inv.label) + '</td><td>' + esc(inv.uses_count + ' / ' + inv.max_uses) + '</td><td><button class="diary-btn-sm danger" type="button" data-delete-table="admin_invites" data-delete-id="' + esc(inv.id) + '">Revoke</button></td></tr>';
+            }).join('') +
+          '</tbody></table></div>' : '<div class="diary-empty">No Admin Invite Codes generated yet.</div>') +
+        '</div>' +
+      '</div>' +
+      '<div class="diary-card">' +
         '<div class="diary-card-head"><h3>Create User Account (Auth + Profile + Role Link)</h3></div>' +
         '<p class="diary-subtext" style="margin-bottom:12px">Note: If Supabase Auth "Confirm email" is turned on in your Supabase Dashboard, have the user confirm their email first, or disable "Confirm email" for instant Admin onboarding.</p>' +
         '<form class="diary-form" id="adminCreateUserForm">' +
@@ -1572,9 +1677,15 @@
             state.user = null;
             state.profile = null;
             state.activeTab = '';
+            state.pendingVerifyEmail = '';
             notify('Signed out of SVM Digital Campus.', 'info');
             render();
           });
+        } else if (act === 'resend-verification') {
+          if (!state.pendingVerifyEmail || !isCloudMode()) return;
+          runBusy(function () {
+            return global.SVMSupabase.resendVerificationEmail(state.pendingVerifyEmail);
+          }, 'Verification link resent to ' + state.pendingVerifyEmail + '!');
         } else if (act === 'print-report') {
           if (typeof global.print === 'function') global.print();
         } else if (act === 'download-report-pdf') {
@@ -1640,6 +1751,49 @@
       };
     }
 
+    // Approve / Reject Pending Admin Request
+    rootEl.querySelectorAll('[data-approve-admin]').forEach(function (btn) {
+      btn.onclick = function () {
+        var pid = btn.getAttribute('data-approve-admin');
+        var approve = btn.getAttribute('data-approve-val') === 'true';
+        runBusy(function () {
+          return getBackend().rpc('approve_admin_request', { target_profile_id: pid, approve: approve });
+        }, approve ? 'User approved and listed as Portal Admin!' : 'Admin request rejected.');
+      };
+    });
+
+    // Generate Admin Invite Code
+    var genInvForm = document.getElementById('adminGenerateInviteForm');
+    if (genInvForm) {
+      genInvForm.onsubmit = function (e) {
+        e.preventDefault();
+        var v = formToObject(genInvForm);
+        var finalCode = (v.invite_code || ('SVM-ADM-' + Math.floor(1000 + Math.random() * 9000))).toUpperCase();
+        runBusy(function () {
+          return getBackend().insert('admin_invites', {
+            invite_code: finalCode,
+            label: v.label || 'Office / Staff Admin',
+            max_uses: Number(v.max_uses || 5),
+            created_by: state.profile.id
+          });
+        }, 'Admin Invite Code created: ' + finalCode);
+      };
+    }
+
+    // Redeem Admin Invite Code (from Profile)
+    var redeemForm = document.getElementById('redeemAdminInviteForm');
+    if (redeemForm) {
+      redeemForm.onsubmit = function (e) {
+        e.preventDefault();
+        var v = formToObject(redeemForm);
+        runBusy(async function () {
+          var updatedProf = await getBackend().rpc('redeem_admin_invite', { code_input: v.invite_code });
+          state.profile = updatedProf;
+          ensureDefaultTab();
+        }, 'Invite code verified! Your Admin account is now active & listed.');
+      };
+    }
+
     // First-run Admin Bootstrap Form
     var bootForm = document.getElementById('bootstrapAdminForm');
     if (bootForm) {
@@ -1647,10 +1801,11 @@
         e.preventDefault();
         var v = formToObject(bootForm);
         runBusy(async function () {
-          var res = await getBackend().signUp(v.email, v.password, { full_name: v.full_name });
+          var res = await getBackend().signUp(v.email, v.password, { full_name: v.full_name, admin_request_status: 'approved' });
           if (res.emailConfirmationRequired) {
+            state.pendingVerifyEmail = v.email;
             state.authTab = 'signin';
-            notify('Account created! Please confirm your email link, then sign in once and the initial Admin role will be finalized.', 'warn');
+            notify('Check your Gmail (' + v.email + ') and click the verification link! Once verified, your Primary Admin account activates automatically.', 'warn');
             return;
           }
           var prof = await getBackend().rpc('bootstrap_first_admin', {
@@ -1660,8 +1815,10 @@
           state.profile = prof;
           state.user = res.user;
           state.hasAdmin = true;
+          state.pendingVerifyEmail = '';
           ensureDefaultTab();
-        }, 'School Administrator account initialized!');
+          notify('Primary School Admin account verified & listed!', 'success');
+        });
       };
     }
 
@@ -1675,6 +1832,7 @@
           var api = getBackend();
           var session = await api.signIn(v.email, v.password);
           state.user = session.user || await api.getUser();
+          state.pendingVerifyEmail = '';
           var anyAdmin = await api.rpc('has_any_admin', {}).catch(function () { return true; });
           if (!anyAdmin && state.user) {
             state.profile = await api.rpc('bootstrap_first_admin', {
@@ -1697,7 +1855,7 @@
       };
     }
 
-    // Sign Up (Student)
+    // Sign Up (Gmail Verified Registration + Optional Admin Invite / Request)
     var signUpForm = document.getElementById('signUpForm');
     if (signUpForm) {
       signUpForm.onsubmit = function (e) {
@@ -1705,15 +1863,32 @@
         var v = formToObject(signUpForm);
         runBusy(async function () {
           var api = getBackend();
-          var res = await api.signUp(v.email, v.password, { full_name: v.full_name });
+          var wantsAdminReq = v.purpose === 'admin_request' ? 'pending' : 'none';
+          var res = await api.signUp(v.email, v.password, {
+            full_name: v.full_name,
+            admin_request_status: wantsAdminReq
+          });
           if (res.emailConfirmationRequired) {
+            if (v.invite_code) {
+              try { if (global.localStorage) global.localStorage.setItem('svm_pending_invite_code', v.invite_code); } catch (_) {}
+            }
+            state.pendingVerifyEmail = v.email;
             state.authTab = 'signin';
-            notify('Registration submitted! Please confirm your email, then Sign In.', 'info');
+            notify('Verification link sent to ' + v.email + '. Confirm your Gmail first — your account will then sign in cleanly.', 'info');
             return;
           }
           state.user = res.user;
-          var rows = await api.select('profiles', { filters: { id: 'eq.' + res.user.id }, limit: 1 });
-          state.profile = rows && rows[0] ? rows[0] : null;
+          state.pendingVerifyEmail = '';
+          if (v.invite_code) {
+            state.profile = await api.rpc('redeem_admin_invite', { code_input: v.invite_code });
+            notify('Account verified & Admin Invite Code activated! You are now listed as Portal Admin.', 'success');
+          } else {
+            var rows = await api.select('profiles', { filters: { id: 'eq.' + res.user.id }, limit: 1 });
+            state.profile = rows && rows[0] ? rows[0] : null;
+            if (wantsAdminReq === 'pending') {
+              notify('Account created! Your request for Admin role is pending approval by an existing Admin.', 'info');
+            }
+          }
           ensureDefaultTab();
         });
       };
