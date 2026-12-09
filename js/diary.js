@@ -125,15 +125,22 @@
     }
   }
 
+  function isCloudMode() {
+    return Boolean(state.config && state.config.configured);
+  }
+
+  function getBackend() {
+    return isCloudMode() ? global.SVMSupabase : global.SVMLocalBackend;
+  }
+
   function safeSelect(table, opts) {
-    return global.SVMSupabase.select(table, opts).catch(function () {
+    return getBackend().select(table, opts).catch(function () {
       return [];
     });
   }
 
   async function refreshAllData() {
     if (!state.profile) return;
-    var db = global.SVMSupabase;
     var role = state.profile.role;
 
     var base = await Promise.all([
@@ -219,20 +226,14 @@
     state.config = global.SVM_SUPABASE_CONFIG.load();
     render();
 
-    if (!state.config.configured) {
-      state.viewMode = 'setup';
-      state.loading = false;
-      render();
-      return;
-    }
-
+    var api = getBackend();
     try {
-      state.hasAdmin = Boolean(await global.SVMSupabase.rpc('has_any_admin', {}));
+      state.hasAdmin = Boolean(await api.rpc('has_any_admin', {}));
     } catch (_) {
       state.hasAdmin = true;
     }
 
-    var user = await global.SVMSupabase.getUser();
+    var user = await api.getUser();
     if (user && user.id) {
       state.user = user;
       var profRows = await safeSelect('profiles', { filters: { id: 'eq.' + user.id }, limit: 1 });
@@ -240,7 +241,7 @@
       if (state.profile) {
         if (!state.profile.is_active) {
           notify('Your account is currently deactivated. Please contact SVM School Administration.', 'error');
-          await global.SVMSupabase.signOut();
+          await api.signOut();
           state.user = null;
           state.profile = null;
         } else {
@@ -255,6 +256,8 @@
 
     if (!state.profile && !state.hasAdmin) {
       state.authTab = 'bootstrap';
+    } else if (!state.profile && state.hasAdmin && state.authTab === 'bootstrap') {
+      state.authTab = 'signin';
     }
     state.loading = false;
     render();
@@ -313,10 +316,10 @@
   function renderStatusStrip() {
     if (!statusStripEl) return;
     var pills = [];
-    if (state.config && state.config.configured) {
-      pills.push('<span class="diary-pill connected"><span class="dot"></span>Supabase Connected</span>');
+    if (isCloudMode()) {
+      pills.push('<span class="diary-pill connected"><span class="dot"></span>Supabase Cloud Connected</span>');
     } else {
-      pills.push('<span class="diary-pill"><span class="dot"></span>Backend Not Connected</span>');
+      pills.push('<span class="diary-pill connected"><span class="dot"></span>Built-in Device Mode (Zero URL)</span>');
     }
 
     if (state.profile) {
@@ -324,11 +327,11 @@
       pills.push('<span class="diary-pill role-' + esc(role) + '">' + esc(role.toUpperCase()) + ': ' + esc(state.profile.full_name) + '</span>');
       pills.push('<button class="diary-btn-sm secondary" type="button" data-action="refresh-all">Refresh</button>');
       if (role === 'admin') {
-        pills.push('<button class="diary-btn-sm secondary" type="button" data-action="open-setup">Backend Setup</button>');
+        pills.push('<button class="diary-btn-sm secondary" type="button" data-action="open-setup">Cloud Sync (Optional)</button>');
       }
       pills.push('<button class="diary-btn-sm danger" type="button" data-action="sign-out">Sign Out</button>');
-    } else if (state.config && state.config.configured) {
-      pills.push('<button class="diary-btn-sm secondary" type="button" data-action="open-setup">Backend Settings</button>');
+    } else {
+      pills.push('<button class="diary-btn-sm secondary" type="button" data-action="open-setup">Cloud Sync (Optional)</button>');
     }
 
     statusStripEl.innerHTML = pills.join('');
@@ -351,10 +354,8 @@
       '<div class="diary-auth-wrap">' +
         '<div class="diary-card">' +
           '<div class="diary-card-head">' +
-            '<h2>Connect Supabase Backend</h2>' +
-            (state.profile || cfg.configured
-              ? '<button class="diary-btn-sm secondary" type="button" data-action="back-from-setup">← Back to Portal</button>'
-              : '') +
+            '<h2>Optional Cloud Sync (Supabase Backend)</h2>' +
+            '<button class="diary-btn-sm secondary" type="button" data-action="back-from-setup">← Back to Portal</button>' +
           '</div>' +
           '<p class="diary-subtext" style="margin-bottom:16px">SVM Digital Campus stores all student diaries, attendance, homework, exam marks, notices, and PDF materials in your school’s own PostgreSQL + Supabase project with strict Row-Level Security.</p>' +
           '<form class="diary-form" id="setupForm">' +
@@ -1463,6 +1464,14 @@
           '<div class="diary-form-row"><div class="field"><label>Helpline</label><input name="helpline" value="' + esc(ss.helpline || '+91 7538-9971-69') + '"></div><div class="field"><label>Email</label><input name="email" value="' + esc(ss.email || 'svmrkl@gmail.com') + '"></div></div>' +
           '<button class="btn primary" type="submit">Update School Settings</button>' +
         '</form>' +
+        (!isCloudMode() ? (
+          '<div class="diary-card-head" style="margin-top:18px"><h3>Device Storage Backup &amp; Restore (.json)</h3></div>' +
+          '<p class="diary-subtext" style="margin-bottom:10px">You are running in <strong>Built-in Device Mode</strong> (no external URL required). Export a backup to move records to another laptop/phone or restore anytime.</p>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">' +
+            '<button class="diary-btn-sm" type="button" data-action="export-backup">Export Backup (.json)</button>' +
+            '<label class="diary-btn-sm secondary" style="cursor:pointer">Import Backup (.json)<input type="file" id="importBackupInput" accept=".json,application/json" style="display:none"></label>' +
+          '</div>'
+        ) : '') +
         '<div class="diary-card-head" style="margin-top:18px"><h3>Parent Feedback &amp; Messages</h3></div>' +
         (d.parentFeedback.length ? '<div class="diary-item-list">' + d.parentFeedback.map(function (fb) {
           var p = profMap[fb.profile_id];
@@ -1487,7 +1496,7 @@
       return;
     }
 
-    if (state.viewMode === 'setup' || !state.config || !state.config.configured) {
+    if (state.viewMode === 'setup') {
       rootEl.innerHTML = renderSetupScreen();
     } else if (!state.profile) {
       rootEl.innerHTML = renderAuthScreen();
@@ -1540,13 +1549,26 @@
           state.config = global.SVM_SUPABASE_CONFIG.load();
           state.user = null;
           state.profile = null;
-          state.viewMode = 'setup';
-          notify('Saved Supabase connection settings cleared.', 'info');
-          render();
+          state.viewMode = 'auto';
+          notify('Switched back to Built-in Device Mode (Zero URL required).', 'info');
+          bootstrapApp();
+          return;
         } else if (act === 'refresh-all') {
-          runBusy(function () { return Promise.resolve(); }, 'Portal refreshed from Supabase.');
+          runBusy(function () { return Promise.resolve(); }, 'Portal data refreshed.');
+        } else if (act === 'export-backup') {
+          var jsonStr = global.SVMLocalBackend.exportDbJson();
+          var bBlob = new Blob([jsonStr], { type: 'application/json' });
+          var bUrl = URL.createObjectURL(bBlob);
+          var dl = document.createElement('a');
+          dl.href = bUrl;
+          dl.download = 'svm-digital-diary-backup-' + todayIso() + '.json';
+          document.body.appendChild(dl);
+          dl.click();
+          dl.remove();
+          setTimeout(function () { URL.revokeObjectURL(bUrl); }, 1500);
+          notify('School database backup downloaded (.json).', 'success');
         } else if (act === 'sign-out') {
-          global.SVMSupabase.signOut().then(function () {
+          getBackend().signOut().then(function () {
             state.user = null;
             state.profile = null;
             state.activeTab = '';
@@ -1597,7 +1619,7 @@
         var table = btn.getAttribute('data-delete-table');
         var id = btn.getAttribute('data-delete-id');
         runBusy(function () {
-          return global.SVMSupabase.remove(table, { id: 'eq.' + id });
+          return getBackend().remove(table, { id: 'eq.' + id });
         }, 'Record deleted.');
       };
     });
@@ -1625,13 +1647,13 @@
         e.preventDefault();
         var v = formToObject(bootForm);
         runBusy(async function () {
-          var res = await global.SVMSupabase.signUp(v.email, v.password, { full_name: v.full_name });
+          var res = await getBackend().signUp(v.email, v.password, { full_name: v.full_name });
           if (res.emailConfirmationRequired) {
             state.authTab = 'signin';
             notify('Account created! Please confirm your email link, then sign in once and the initial Admin role will be finalized.', 'warn');
             return;
           }
-          var prof = await global.SVMSupabase.rpc('bootstrap_first_admin', {
+          var prof = await getBackend().rpc('bootstrap_first_admin', {
             admin_full_name: v.full_name,
             admin_email: v.email
           });
@@ -1650,22 +1672,23 @@
         e.preventDefault();
         var v = formToObject(signInForm);
         runBusy(async function () {
-          var session = await global.SVMSupabase.signIn(v.email, v.password);
-          state.user = session.user || await global.SVMSupabase.getUser();
-          var anyAdmin = await global.SVMSupabase.rpc('has_any_admin', {}).catch(function () { return true; });
+          var api = getBackend();
+          var session = await api.signIn(v.email, v.password);
+          state.user = session.user || await api.getUser();
+          var anyAdmin = await api.rpc('has_any_admin', {}).catch(function () { return true; });
           if (!anyAdmin && state.user) {
-            state.profile = await global.SVMSupabase.rpc('bootstrap_first_admin', {
+            state.profile = await api.rpc('bootstrap_first_admin', {
               admin_full_name: (state.user.user_metadata && state.user.user_metadata.full_name) || v.email.split('@')[0],
               admin_email: state.user.email || v.email
             });
             state.hasAdmin = true;
           } else {
-            var rows = await global.SVMSupabase.select('profiles', { filters: { id: 'eq.' + state.user.id }, limit: 1 });
+            var rows = await api.select('profiles', { filters: { id: 'eq.' + state.user.id }, limit: 1 });
             state.profile = rows && rows[0] ? rows[0] : null;
           }
-          if (!state.profile) throw new Error('Profile row missing. Make sure supabase/schema.sql trigger ran cleanly.');
+          if (!state.profile) throw new Error('Profile row missing. Check backend schema initialization.');
           if (!state.profile.is_active) {
-            await global.SVMSupabase.signOut();
+            await api.signOut();
             state.profile = null;
             throw new Error('Your account is currently disabled by School Admin.');
           }
@@ -1681,14 +1704,15 @@
         e.preventDefault();
         var v = formToObject(signUpForm);
         runBusy(async function () {
-          var res = await global.SVMSupabase.signUp(v.email, v.password, { full_name: v.full_name });
+          var api = getBackend();
+          var res = await api.signUp(v.email, v.password, { full_name: v.full_name });
           if (res.emailConfirmationRequired) {
             state.authTab = 'signin';
             notify('Registration submitted! Please confirm your email, then Sign In.', 'info');
             return;
           }
           state.user = res.user;
-          var rows = await global.SVMSupabase.select('profiles', { filters: { id: 'eq.' + res.user.id }, limit: 1 });
+          var rows = await api.select('profiles', { filters: { id: 'eq.' + res.user.id }, limit: 1 });
           state.profile = rows && rows[0] ? rows[0] : null;
           ensureDefaultTab();
         });
@@ -1702,7 +1726,7 @@
         var v = formToObject(f);
         var hwId = f.getAttribute('data-hw-id');
         runBusy(function () {
-          return global.SVMSupabase.upsert('homework_submissions', {
+          return getBackend().upsert('homework_submissions', {
             homework_id: hwId,
             student_id: state.data.studentRow.id,
             status: 'Submitted',
@@ -1744,7 +1768,7 @@
           });
         });
         runBusy(function () {
-          return global.SVMSupabase.upsert('student_attendance', payload, 'attendance_date,student_id');
+          return getBackend().upsert('student_attendance', payload, 'attendance_date,student_id');
         }, 'Attendance saved for ' + fmtDate(dt) + '!');
       };
     }
@@ -1755,7 +1779,7 @@
         e.preventDefault();
         var v = formToObject(tDiaryForm);
         runBusy(function () {
-          return global.SVMSupabase.insert('daily_diary', {
+          return getBackend().insert('daily_diary', {
             diary_date: v.diary_date,
             class_id: tDiaryForm.getAttribute('data-class-id'),
             subject_id: tDiaryForm.getAttribute('data-subject-id'),
@@ -1777,7 +1801,7 @@
         e.preventDefault();
         var v = formToObject(tHwForm);
         runBusy(function () {
-          return global.SVMSupabase.insert('homework', {
+          return getBackend().insert('homework', {
             due_date: v.due_date,
             class_id: tHwForm.getAttribute('data-class-id'),
             subject_id: tHwForm.getAttribute('data-subject-id'),
@@ -1796,7 +1820,7 @@
         var v = formToObject(f);
         var id = f.getAttribute('data-sub-id');
         runBusy(function () {
-          return global.SVMSupabase.update('homework_submissions', { id: 'eq.' + id }, {
+          return getBackend().update('homework_submissions', { id: 'eq.' + id }, {
             status: v.status,
             teacher_remark: v.teacher_remark
           });
@@ -1816,8 +1840,9 @@
           var cid = tMatForm.getAttribute('data-class-id');
           var sid = tMatForm.getAttribute('data-subject-id');
           var path = 'materials/' + cid + '/' + Date.now() + '_' + file.name;
-          var uploaded = await global.SVMSupabase.uploadFile(global.SVMSupabase.DEFAULT_BUCKET, path, file);
-          await global.SVMSupabase.insert('study_materials', {
+          var api = getBackend();
+          var uploaded = await api.uploadFile(api.DEFAULT_BUCKET, path, file);
+          await api.insert('study_materials', {
             class_id: cid,
             subject_id: sid,
             teacher_id: state.data.teacherRow.id,
@@ -1862,7 +1887,7 @@
           return;
         }
         runBusy(function () {
-          return global.SVMSupabase.upsert('exam_results', rows, 'exam_id,student_id,subject_id');
+          return getBackend().upsert('exam_results', rows, 'exam_id,student_id,subject_id');
         }, 'Examination marks saved!');
       };
     }
@@ -1881,7 +1906,7 @@
         var v = formToObject(f);
         var id = f.getAttribute('data-fb-id');
         runBusy(function () {
-          return global.SVMSupabase.update('parent_feedback', { id: 'eq.' + id }, {
+          return getBackend().update('parent_feedback', { id: 'eq.' + id }, {
             admin_reply: v.admin_reply,
             status: 'Reviewed'
           });
@@ -1896,9 +1921,10 @@
         e.preventDefault();
         var v = formToObject(acuForm);
         runBusy(async function () {
-          var created = await global.SVMSupabase.createAccountWithoutSwitchingSession(v.email, v.password, { full_name: v.full_name });
-          if (!created.userId) throw new Error('Supabase did not return a user ID. Check Email Confirmation settings in Supabase Auth.');
-          await global.SVMSupabase.upsert('profiles', {
+          var api = getBackend();
+          var created = await api.createAccountWithoutSwitchingSession(v.email, v.password, { full_name: v.full_name });
+          if (!created.userId) throw new Error('Authentication did not return a user ID. Check Email Confirmation settings in Supabase Auth.');
+          await api.upsert('profiles', {
             id: created.userId,
             email: v.email.toLowerCase(),
             full_name: v.full_name,
@@ -1906,7 +1932,7 @@
             is_active: true
           }, 'id');
           if (v.role === 'student' && v.code) {
-            await global.SVMSupabase.insert('students', {
+            await api.insert('students', {
               profile_id: created.userId,
               admission_no: v.code,
               roll_no: '1',
@@ -1914,7 +1940,7 @@
               class_id: v.class_id || null
             });
           } else if (v.role === 'teacher' && v.code) {
-            await global.SVMSupabase.insert('teachers', {
+            await api.insert('teachers', {
               profile_id: created.userId,
               employee_code: v.code,
               teacher_name: v.full_name
@@ -1930,7 +1956,7 @@
         var v = formToObject(f);
         var id = f.getAttribute('data-profile-id');
         runBusy(function () {
-          return global.SVMSupabase.update('profiles', { id: 'eq.' + id }, {
+          return getBackend().update('profiles', { id: 'eq.' + id }, {
             role: v.role,
             is_active: v.is_active === 'true'
           });
@@ -1997,12 +2023,13 @@
         var file = fInp && fInp.files && fInp.files[0];
         runBusy(async function () {
           var imgUrl = v.image_url;
+          var api = getBackend();
           if (file) {
-            var up = await global.SVMSupabase.uploadFile(global.SVMSupabase.DEFAULT_BUCKET, 'gallery/' + Date.now() + '_' + file.name, file);
+            var up = await api.uploadFile(api.DEFAULT_BUCKET, 'gallery/' + Date.now() + '_' + file.name, file);
             imgUrl = up.publicUrl;
           }
           if (!imgUrl) throw new Error('Please upload an image file or provide an image URL.');
-          await global.SVMSupabase.insert('gallery_items', { title: v.title, category: v.category || 'Campus', image_url: imgUrl });
+          await api.insert('gallery_items', { title: v.title, category: v.category || 'Campus', image_url: imgUrl });
         }, 'Gallery photo added.');
       };
     }
@@ -2021,7 +2048,7 @@
         e.preventDefault();
         var v = formToObject(setForm);
         runBusy(function () {
-          return global.SVMSupabase.update('school_settings', { id: 'eq.1' }, {
+          return getBackend().update('school_settings', { id: 'eq.1' }, {
             school_name: v.school_name,
             platform_name: v.platform_name,
             address: v.address,
@@ -2034,6 +2061,23 @@
         }, 'School settings updated.');
       };
     }
+    var importInp = document.getElementById('importBackupInput');
+    if (importInp) {
+      importInp.onchange = function () {
+        var file = importInp.files && importInp.files[0];
+        if (!file) return;
+        file.text().then(function (txt) {
+          global.SVMLocalBackend.importDbJson(txt);
+          state.user = null;
+          state.profile = null;
+          state.activeTab = '';
+          notify('Backup restored! Please sign in with an account from the restored backup.', 'success');
+          bootstrapApp();
+        }).catch(function (err) {
+          notify(err && err.message ? err.message : 'Failed to import backup.', 'error');
+        });
+      };
+    }
   }
 
   function bindSimpleInsert(formId, table, mapFn, successMsg) {
@@ -2043,7 +2087,7 @@
       e.preventDefault();
       var v = formToObject(form);
       runBusy(function () {
-        return global.SVMSupabase.insert(table, mapFn(v));
+        return getBackend().insert(table, mapFn(v));
       }, successMsg);
     };
   }
